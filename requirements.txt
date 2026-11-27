@@ -1,0 +1,20 @@
+# C:\Users\AXBIS\.venv에 설치된 실행 패키지입니다.
+# 검색 모델과 OpenAI·Claude 연결도 함께 설치합니다.
+fastapi==0.162.0
+uvicorn==0.54.0
+pydantic==2.14.2
+pydantic-settings==2.16.2
+psycopg[binary]==3.3.6
+qdrant-client==1.20.0
+python-dotenv==1.2.4
+python-multipart==0.0.32
+markdown-it-py==4.2.0
+PyMuPDF==2.1
+openpyxl==3.1.5
+py7zr==1.1.4
+rapidocr-onnxruntime==1.4.4
+openai==3.42.0
+anthropic==2.6.0
+-r requirements-inference.txt
+# FastAPI가 화면도 제공하므로 UI 의존성을 함께 설치합니다.
+-r requirements-ui.txt

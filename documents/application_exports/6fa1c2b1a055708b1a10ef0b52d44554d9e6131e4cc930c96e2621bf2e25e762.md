@@ -1,0 +1,98 @@
+## Sheet1
+
+- B1: Deploy AMRType ; C1: Serial Number ; D1: Notes
+- A2: 1 ; B2: 400p ; C2: KMP400P ; D2:  
+- A3: 2 ; B3: 400p-smt ; C3: KMP400PSMT ; D3:  
+- A4: 3 ; B4: 400p-xingsong ; C4: KMP400P ; D4:  
+- A5: 4 ; B5: 400pcb ; C5: KMP400PCB ; D5:  
+- A6: 5 ; B6: 600i ; C6: KMP600I
+- A7: 6 ; B7: 600i-wanji ; C7: KMP600I
+- A8: 7 ; B8: 600i-wanji-smt ; C8: KMP 600i-2.2-5G-2C2L
+- A9: 8 ; B9: 600ic-lanhai ; C9: KMP600IC
+- A10: 9 ; B10: 600ic-ul ; C10: KMP600IC-UL
+- A11: 10 ; B11: 600pcu ; C11: KMP 600P-C-U
+- A12: 11 ; B12: 1500i ; C12: KMP1500I
+- A13: 12 ; B13: 1500i-smt ; C13: KMP 1500i-1-T1 diffDrive
+- A14: 13 ; B14: 1500i-smt-v1.2 ; C14: KMP 1500i-1.2-AION diffDrive
+- A15: 14 ; B15: 1500i-wanji ; C15: KMP1500I
+- A16: 15 ; B16: 1500i-xingsong ; C16: KMP1500I
+- A17: 16 ; B17: hcs ; C17: HCS-600I
+- A18: 17 ; B18: hcs-second ; C18: HCS-600I
+- A19: 18 ; B19: smt ; C19: KMP600I-1-T1
+- A20: 19 ; B20: snoxbox ; C20: KMP600IC-UL
+- A21: 20 ; C21: MR-Q3-600CE
+- C22: MR-Q7-1000CE
+- C23: KMP 600i-1.2 diffDrive
+- C24: MR-Q3-600CE-C5(HI)(CE)
+- C25: KMP 1500i-2.2 diffDrive
+- C26: HAIPICKA42
+- C27: KMP 600i-C-U
+- C28: AM15
+- C29: KMP 600S-2 diffDrive 
+- C30: HCS-600I
+- C31: KMP 600i-C-1 diffDrive
+- C32: KMP 400P-1-5G-T1
+- C33: KMP 400P-1-P1
+- C34: KMP400P
+- C35: KMP 600i-1.2-H4
+- C36: KMP 600W-C-U diffDrive
+- C37: KMP 600W-C-E diffDrive 
+- C38: KMP 1500P-EU-D diffDrive
+- C39: KMP 3000P omniMove
+- C40: HAIPICKA42-g-E4
+- C41: AMB-800K
+- C42: KMP 1500I-SPE
+- C43: KMP600S diffDrive
+- C44: SFL-CDD14-AK
+- C45: SFL-MP10S
+- C46: KMR-IISY
+- C47: KMP 1500-3 omniMove
+- C48: KMP 3000P-EU-2-D omniMove
+- C49: KMP 3000i-D omniMove 
+- C50: KMP 600i-2.2-5G-2C2L
+- C51: KMP 600-S-2-KarOS
+- C52: KMP 400P-2-E diffDrive
+- C53: KMP 600W-C-U-1.3 diffDrive
+- C54: KMP 400i diffDrive
+- C55: KMP 3000i-2-D omniMove 
+- C56: KMP 3000P-EU-2-D-M omniMove
+- C57: KMP 600i-1.2-ZF diffDrive
+- C58: KMP 1500P-EU-DIC diffDrive
+- C59: KMP 1500P-EU-DIC-5G diffDrive
+- C60: KMP 1500P-EU-1.2-D diffDrive
+- C61: KMP 1500P-EU-1.2-D-5G diffDrive
+- C62: KMP 1500P-EU-1.2-DIC diffDrive
+- C63: KMP 1500P-EU-1.2-DIC-5G diffDrive
+- C64: KMP 400P-2 diffDrive
+- C65: KMP 400i-5G diffDrive
+- C66: KMP 1500P-EU-D-5G diffDrive
+- C67: KMP 1500i-2.2-AION diffDrive 
+- C68: KMP 1500i-2.2-BP diffDrive 
+- C69: KMP 1500i-2.2-BT diffDrive 
+- C70: KMP 1500i-2.2-BYD diffDrive 
+- C71: KMP 1500i-4.2 diffDrive 
+- C72: KMP 1500i-4.2-5G diffDrive 
+- C73: KMP 1500i-4.5 diffDrive 
+- C74: KMP 1500i-4.5-5G diffDrive 
+- C75: KMP 1500P-EU-D diffDrive 
+- C76: KMP 3000P-D omniMove
+- C77: KMP 400P-1-5G diffDrive 
+- C78: KMP 600i-1.2-5G diffDrive 
+- C79: KMP 600i-1.2-BP diffDrive 
+- C80: KMP 600i-1.2-IMRC diffDrive 
+- C81: KMP 600i-2.2 diffDrive 
+- C82: KMP 600i-2.2-5G diffDrive 
+- C83: KMP 600i-2.5 diffDrive 
+- C84: KMP 600i-2.5-5G diffDrive
+- C85: KMP 600i-C-1.3 diffDrive 
+- C86: KMP 600i-C-1.3-5G diffDrive 
+- C87: KMP 600i-C-1-5G diffDrive 
+- C88: KMP 600W-C-E-1.3 diffDrive 
+- C89: KMP 600W-C-E-1.3-5G diffDrive 
+- C90: KMP 600W-C-E-5G diffDrive 
+- C91: KMP 600W-C-U-1.3 diffDrive 
+- C92: KMP 600W-C-U-1.3-5G diffDrive 
+- C93: KMP 600W-C-U-5G diffDrive 
+- C94: KMP 600i-1.3 diffDrive
+- C95: KMP 600i-1.3-5G diffDrive
+- C96: KMP 600i-1.2-5G-IMRC diffDrive

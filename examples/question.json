@@ -1,0 +1,8 @@
+{
+  "question": "통신 설정에 필요한 파라미터를 알려줘.",
+  "llm": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "effort": "low"
+  }
+}

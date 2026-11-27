@@ -1,0 +1,114 @@
+"""검증된 요청을 매뉴얼 처리와 검색·답변 서비스로 전달한다."""
+
+from pathlib import PurePosixPath
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Cookie, File, HTTPException, Request, Response, UploadFile
+from pydantic import ValidationError
+
+from app.core.config import settings
+from app.schemas import (
+    QuestionRequest,
+    QuestionResponse,
+    ErrorResponse,
+    ManualCreateRequest,
+    ManualCreateResponse,
+    LLMProviderCredentials,
+    LLMProvidersResponse,
+    LLMModelsResponse,
+)
+from app.services import conversations, llm, manuals
+from app.services import ManualInputError
+
+router = APIRouter(prefix=settings.api_prefix)
+
+
+@router.get("/llm/providers", tags=["llm"], response_model=LLMProvidersResponse)
+def get_llm_providers() -> LLMProvidersResponse:
+    """키를 노출하지 않고 제공자 목록과 등록된 키에 따른 초기 선택을 반환한다."""
+    return llm.get_providers()
+
+
+@router.post("/llm/models", tags=["llm"], response_model=LLMModelsResponse)
+def get_llm_models(credentials: LLMProviderCredentials) -> LLMModelsResponse:
+    """입력하거나 등록한 키로 제공자의 모델과 전용 옵션을 조회하며 키는 저장하지 않는다."""
+    return llm.list_models(credentials)
+
+
+@router.post(
+    "/manuals",
+    tags=["manuals"],
+    response_model=ManualCreateResponse,
+    status_code=201,
+    responses={
+        409: {"model": ErrorResponse, "description": "같은 Markdown 원문이 이미 등록되어 있습니다."},
+        413: {"model": ErrorResponse, "description": "파일이 JSON의 업로드 한도를 초과했습니다."},
+        422: {"description": "파일명이나 UTF-8 Markdown 원문이 올바르지 않습니다."},
+        503: {"model": ErrorResponse, "description": "파일·DB·벡터 색인을 저장하지 못했습니다."},
+    },
+    summary="Markdown 업로드와 자동 JSONL·RAG 등록",
+    description=(
+        "multipart/form-data의 file 필드로 UTF-8 .md 파일 하나만 받습니다. "
+        "원문·JSONL·PostgreSQL·Qdrant 등록을 완료한 뒤 201을 반환합니다. "
+        "확장자를 제외한 파일명을 문서명으로 사용하며 추가 문서 정보를 받지 않습니다. "
+        "제조사·로봇 모델·매뉴얼 버전은 파일명과 문서의 명시 표기에서 자동 추출하고 "
+        "확인할 수 없는 항목은 metadata의 빈 목록으로 반환합니다."
+    ),
+)
+def create_manual(
+    file: Annotated[UploadFile, File(description="복사한 원문을 UTF-8로 저장한 .md 파일")],
+) -> ManualCreateResponse:
+    """파일 크기·형식을 검증하고 파일명에서 만든 문서명과 원문을 자동 추출·등록 서비스로 전달한다."""
+    raw = file.file.read(settings.manual_max_upload_bytes + 1)
+    if len(raw) > settings.manual_max_upload_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail={"code": "upload_too_large", "message": "Markdown 파일이 설정된 업로드 크기 한도를 초과했습니다."},
+        )
+    filename = file.filename or ""
+    try:
+        payload = ManualCreateRequest(
+            title=PurePosixPath(filename.replace("\\", "/")).stem,
+            filename=filename,
+            markdown=raw,
+        )
+    except ValidationError as exc:
+        errors = exc.errors(include_input=False, include_context=False)
+        message = " / ".join(f"{error['loc'][0]}: {error['msg']}" for error in errors)
+        raise ManualInputError(message) from None
+    return manuals.register_manual(payload)
+
+
+@router.post(
+    "/questions",
+    tags=["questions"],
+    response_model=QuestionResponse,
+    responses={
+        422: {"description": "입력 형식이 잘못되었거나 필수 입력이 토큰 한도를 초과했습니다."},
+        501: {"model": ErrorResponse, "description": "AI 제공자나 필요한 추론 의존성이 구현·설치되지 않았습니다."},
+        502: {"model": ErrorResponse, "description": "AI 호출 또는 근거 판단 응답이 실패했습니다."},
+        503: {"model": ErrorResponse, "description": "검색·대화 저장소나 AI 설정을 사용할 수 없습니다."},
+    },
+    summary="매뉴얼 자동 검색과 근거 기반 답변",
+    description=(
+        "질문으로 전체 매뉴얼의 후보를 검색·재정렬하고 토큰 한도 안에서 AI에 전달합니다. "
+        "서버 세션 쿠키로 이전 문맥을 유지하며 후속 질문의 생략된 대상을 보완합니다. "
+        "근거가 부족하면 JSON 한도 안에서 추가 검색합니다. "
+        "컬렉션이 없거나 비어 있으면 LLM의 일반 답변을 생성하며 검색 장애는 오류로 알립니다."
+    ),
+)
+def create_question(
+    payload: QuestionRequest, request: Request, response: Response,
+    session_id: Annotated[UUID | None, Cookie(alias="llmrag_session")] = None,
+) -> QuestionResponse:
+    """질문별 AI 선택을 검증하고 대화 문맥으로 답한 성공 세션만 쿠키로 이어 준다."""
+    selection = llm.resolve_selection(payload.llm)
+    payload = payload.model_copy(update={"llm": selection})
+    result, resolved_session_id = conversations.answer_in_conversation(payload, session_id)
+    response.set_cookie(
+        key="llmrag_session", value=str(resolved_session_id),
+        max_age=settings.conversation_ttl_seconds, path=f"{settings.api_prefix}/questions",
+        secure=request.url.scheme == "https", httponly=True, samesite="lax",
+    )
+    return result

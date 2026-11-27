@@ -1,0 +1,50 @@
+{
+  "checked_at": "2026-11-11T07:09:51.213618+00:00",
+  "status": "complete",
+  "source_files_inventoried": 5997,
+  "documents": 50,
+  "unique_document_hashes": 50,
+  "chunks": 4264,
+  "active_vectors": 4264,
+  "payloads_match_postgres": true,
+  "collection": "manual_chunks__1218018f45a64f9ea120e61a2a1e7271",
+  "index_signature": "65425427e665d693ee581485346470333d83b54cb47db16ea89b90aeea4d095f",
+  "source_mapping_count": 172,
+  "cleanup": {
+    "unpublished_collections": [
+      {
+        "collection": "manual_chunks__9f25e66d9e474daabb6060805ca3ea70",
+        "points": 2944
+      }
+    ],
+    "orphan_directories": [
+      "980d20e4-4f75-503d-a94d-95923f24b8fd",
+      "a8dad21d-973b-563e-a01e-4e12f00a0852",
+      "e0e627bd-dfe0-5f60-9017-cfed95f3717d"
+    ],
+    "prototype_files": [
+      "sample.md",
+      "sample.txt"
+    ]
+  },
+  "data_audit": "verification_draft.json",
+  "ocr_review": "../application_exports/ocr_review_report.json",
+  "glyph_review": "../application_exports/glyph_review_report.json",
+  "idempotency": {
+    "registered": 0,
+    "skipped": 50,
+    "replaced": 0
+  },
+  "tests": {
+    "count": 229,
+    "status": "passed"
+  },
+  "runtime_checks": {
+    "report": "runtime_checks.json",
+    "health_http_status": 200,
+    "duplicate_upload_http_status": 409,
+    "global_search_top_title": "KMP+400i-0219_En",
+    "scoped_search_verified": true,
+    "external_llm_calls": 0
+  }
+}

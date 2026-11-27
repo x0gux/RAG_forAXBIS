@@ -1,0 +1,19 @@
+{
+  "collection": "manual_chunks__1218018f45a64f9ea120e61a2a1e7271",
+  "original_points": 2560,
+  "verified_current_points": 2540,
+  "reused_identical_text_vectors": 534,
+  "reused_from": {
+    "manual_chunks__1218018f45a64f9ea120e61a2a1e7271": 534,
+    "manual_chunks__9f25e66d9e474daabb6060805ca3ea70": 0
+  },
+  "expected_current_chunks": 4264,
+  "remaining_embeddings": 1190,
+  "embedding_model": "C:\\Users\\AXBIS\\Desktop\\LLMRAG\\models\\BAAI\\bge-m3",
+  "model_revisions": {
+    "BAAI/bge-m3": "5617a9f61b028005a4858fdac845db406aefb181",
+    "BAAI/bge-reranker-v2-m3": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+  },
+  "index_signature": "65425427e665d693ee581485346470333d83b54cb47db16ea89b90aeea4d095f",
+  "reason": "이 작업의 동일 BGE-M3 모델·입력 원문과 현재 JSONL payload를 확인하여 완료 벡터를 재사용함"
+}

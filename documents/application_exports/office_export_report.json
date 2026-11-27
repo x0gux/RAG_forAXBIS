@@ -1,0 +1,16 @@
+{
+  "plain_documents": 7,
+  "protected_documents": 1,
+  "documents": [
+    {
+      "source_path": "Files/KUKA.AMR Studio 2.4.0 safety controller switch2/Config/KUKA_AMR_SerialNumber.xlsx",
+      "status": "exported",
+      "error": null,
+      "sheet_count": 1,
+      "nonempty_cells": 141,
+      "markdown_path": "C:\\Users\\AXBIS\\Desktop\\LLMRAG\\documents\\application_exports\\6fa1c2b1a055708b1a10ef0b52d44554d9e6131e4cc930c96e2621bf2e25e762.md"
+    }
+  ],
+  "exported": 1,
+  "failed": 0
+}

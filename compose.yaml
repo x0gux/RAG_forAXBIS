@@ -1,0 +1,44 @@
+name: llmrag
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?공통 JSON 설정을 통해 실행하세요.}
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_HOST:?}:${POSTGRES_PORT:?}:${POSTGRES_CONTAINER_PORT:?}"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE:?}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?PostgreSQL 초기화 스크립트를 먼저 실행하세요.}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  qdrant:
+    image: ${QDRANT_IMAGE:?공통 JSON 설정을 통해 실행하세요.}
+    restart: unless-stopped
+    ports:
+      - "${QDRANT_HOST:?}:${QDRANT_PORT:?}:${QDRANT_CONTAINER_PORT:?}"
+      - "${QDRANT_HOST:?}:${QDRANT_GRPC_PORT:?}:${QDRANT_GRPC_CONTAINER_PORT:?}"
+    environment:
+      - QDRANT__SERVICE__HTTP_PORT=${QDRANT_CONTAINER_PORT:?}
+      - QDRANT__SERVICE__GRPC_PORT=${QDRANT_GRPC_CONTAINER_PORT:?}
+      - QDRANT__SERVICE__API_KEY
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", 'bash -c "echo > /dev/tcp/localhost/$$QDRANT__SERVICE__HTTP_PORT"']
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+volumes:
+  postgres_data:
+  qdrant_storage:

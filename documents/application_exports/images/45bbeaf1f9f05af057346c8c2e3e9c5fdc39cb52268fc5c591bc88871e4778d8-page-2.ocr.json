@@ -1,0 +1,2295 @@
+{
+  "image_path": "C:\\Users\\AXBIS\\Desktop\\LLMRAG\\documents\\application_exports\\images\\45bbeaf1f9f05af057346c8c2e3e9c5fdc39cb52268fc5c591bc88871e4778d8-page-2.png",
+  "markdown": "Product Features\n\nO Superior performance, high effciency and stability\n\nO New upgrade appearance and\n\n• Higheroperation efficiency with max speed of 1.5m/s\n\nhigh standard design\n\n• More acurate positioning with stop accuracy of ± Smm/± 0.5 α\n\n-New industrial design language,\n\n• It can pass through 35mm trench and a 10mm ridge smoothly with stronger passability\n\noutstanding appearance\n\n• The strong ground surface adaptability and good anti-skid performance\n\n• Exquisite shape, hidden wheel set\n\nis more durable\n\n○ 360 ° All-round Security Protection\n\n• Compact design with only dimensions\n\nof 850 *550*265mm\n\n• Front single-line lidar obstade avoidance\n\n+ 360 ° touch sensor + front and rear3D cameras\n\n• Light and thin body with self-weight 120kg\n\n• Voice alarm + light alarm + e-stop*2\n\nModuladesign support customizedexpansn\n\nCInteligent and Flexible, Safe and Reliable\n\n• Dynamic identification of shelf positioning and\n\nautomaticadjustment of center deviation and\n\nJacking is more precise\n\n• Support fully-coverage secure Wi-Fi to ensure\n\npersonnel safety, break into restricted areas,\n\nO Intelligent Charge Management\n\nmultiple vehicles stop safely\n\nJajes fUaeq dd7 *\n\n• Automatic navigation in case of codes loss,\n\n• High battery life, hurs on a single charge\n\ndynamic correction back to the center of the\n\n• Self-charging, 7 × 24 hours of uninterrupted peration\n\nO Application Scenario\n\ntrajectory higher system robustness\n\n3C material handling, photovoltaic\n\n• Flexible charging method, wireless charging optional\n\nshelf handling, PCBA copper clad sheet handling\n\nProduct Parameters\n\nStandard\n\nOStandard\n\n-Standard\n\nKMP 4001 difforlive\n\nDimenslon (LxWxH)\n\n850*550*265mm\n\nLifthelight\n\n60mm\n\nSelf-weight\n\nBasic Parameters\n\n120kg\n\nRated load\n\n400kg\n\nMinimum ground clearance\n\n25mm\n\nNavigatlon mode\n\nSLAM & QR\n\nFront laser Obstacle avoldance\n\nAnti-collsion srips\n\n$\n\n+\n\n30 obstacle avoidance\n\nSafety Protecton\n\nE-stop button\n\n+\n\nVolce alarm\n\n?\n\nLight alarm\n\nwarning sign\n\n1.5m/s\n\n?\n\nMax. speed\n\nMotion Performance\n\nStop positlon accuracy\n\n±5mm\n\ntop angle accuracy\n\n±0.50\n\nBattery capacty\n\nh\n\nBattery parameters\n\nBattery life\n\n>1500 cycles (Fully charge and dlscharge)\n\nCharging time\n\n< 1.5 h\n\nOperating temperature\n\n-5°℃~45°℃\n\nNolses\n\n65dB (A)\n\nOthers\n\nDisplay\n\n5G\n\nCertification\n\nKUKA Robotics Guangdong Co., Ltd.\n\nGlobal Headquarters: No.889 Kungang Road, Xiaokunshan Town, Songjiang District, hanghai, China, 201614\n\nManufacturing Factory: No.3, Liaoxin Road, Shuikou Residential Committe, Beijiao Town,\n\nShunde District, Foshan City, Guangdong Province, China, 528311\n\nWebsite: www.kuka.com\n\n?\n\nKUKAAMR\n\nHotline: 021-5707 2630\n\npupem RPSO\n\nDetailed infrmation on the features and usability ofthe products provided isforfence only and does not guarantee the features of these prodcts.\n\nadvance notice for any changes of technical data.\n\nPlease referto the signed contract forproduct delvery he company asumes noresponsibility orany errors oromissions stated here. There wil be no\n\n@ 2022 KUKA\n",
+  "lines": [
+    {
+      "box": [
+        [
+          63.0,
+          68.0
+        ],
+        [
+          168.0,
+          71.0
+        ],
+        [
+          168.0,
+          88.0
+        ],
+        [
+          63.0,
+          86.0
+        ]
+      ],
+      "text": "Product Features",
+      "confidence": 0.9899800829589367
+    },
+    {
+      "box": [
+        [
+          257.0,
+          74.0
+        ],
+        [
+          474.0,
+          74.0
+        ],
+        [
+          474.0,
+          91.0
+        ],
+        [
+          257.0,
+          91.0
+        ]
+      ],
+      "text": "O Superior performance, high effciency and stability",
+      "confidence": 0.9428469040072881
+    },
+    {
+      "box": [
+        [
+          63.0,
+          95.0
+        ],
+        [
+          196.0,
+          95.0
+        ],
+        [
+          196.0,
+          111.0
+        ],
+        [
+          63.0,
+          111.0
+        ]
+      ],
+      "text": "O New upgrade appearance and",
+      "confidence": 0.9748079563890185
+    },
+    {
+      "box": [
+        [
+          265.0,
+          87.0
+        ],
+        [
+          488.0,
+          86.0
+        ],
+        [
+          488.0,
+          103.0
+        ],
+        [
+          265.0,
+          104.0
+        ]
+      ],
+      "text": "• Higheroperation efficiency with max speed of 1.5m/s",
+      "confidence": 0.9477289431499984
+    },
+    {
+      "box": [
+        [
+          71.0,
+          105.0
+        ],
+        [
+          162.0,
+          107.0
+        ],
+        [
+          162.0,
+          124.0
+        ],
+        [
+          70.0,
+          122.0
+        ]
+      ],
+      "text": "high standard design",
+      "confidence": 0.9761113107204438
+    },
+    {
+      "box": [
+        [
+          265.0,
+          101.0
+        ],
+        [
+          521.0,
+          100.0
+        ],
+        [
+          521.0,
+          117.0
+        ],
+        [
+          265.0,
+          118.0
+        ]
+      ],
+      "text": "• More acurate positioning with stop accuracy of ± Smm/± 0.5 α",
+      "confidence": 0.9654027696639772
+    },
+    {
+      "box": [
+        [
+          70.0,
+          116.0
+        ],
+        [
+          209.0,
+          119.0
+        ],
+        [
+          209.0,
+          139.0
+        ],
+        [
+          69.0,
+          136.0
+        ]
+      ],
+      "text": "-New industrial design language,",
+      "confidence": 0.8571137776598334
+    },
+    {
+      "box": [
+        [
+          266.0,
+          115.0
+        ],
+        [
+          617.0,
+          115.0
+        ],
+        [
+          617.0,
+          131.0
+        ],
+        [
+          266.0,
+          131.0
+        ]
+      ],
+      "text": "• It can pass through 35mm trench and a 10mm ridge smoothly with stronger passability",
+      "confidence": 0.9697296241688174
+    },
+    {
+      "box": [
+        [
+          77.0,
+          132.0
+        ],
+        [
+          178.0,
+          134.0
+        ],
+        [
+          178.0,
+          151.0
+        ],
+        [
+          76.0,
+          149.0
+        ]
+      ],
+      "text": "outstanding appearance",
+      "confidence": 0.9974689050154253
+    },
+    {
+      "box": [
+        [
+          266.0,
+          129.0
+        ],
+        [
+          554.0,
+          129.0
+        ],
+        [
+          554.0,
+          146.0
+        ],
+        [
+          266.0,
+          146.0
+        ]
+      ],
+      "text": "• The strong ground surface adaptability and good anti-skid performance",
+      "confidence": 0.9745312602155738
+    },
+    {
+      "box": [
+        [
+          73.0,
+          147.0
+        ],
+        [
+          217.0,
+          147.0
+        ],
+        [
+          217.0,
+          163.0
+        ],
+        [
+          73.0,
+          163.0
+        ]
+      ],
+      "text": "• Exquisite shape, hidden wheel set",
+      "confidence": 0.9450869858264923
+    },
+    {
+      "box": [
+        [
+          78.0,
+          161.0
+        ],
+        [
+          143.0,
+          161.0
+        ],
+        [
+          143.0,
+          175.0
+        ],
+        [
+          78.0,
+          175.0
+        ]
+      ],
+      "text": "is more durable",
+      "confidence": 0.9612578471501668
+    },
+    {
+      "box": [
+        [
+          462.0,
+          161.0
+        ],
+        [
+          614.0,
+          161.0
+        ],
+        [
+          614.0,
+          177.0
+        ],
+        [
+          462.0,
+          177.0
+        ]
+      ],
+      "text": "○ 360 ° All-round Security Protection",
+      "confidence": 0.9643956624172829
+    },
+    {
+      "box": [
+        [
+          72.0,
+          173.0
+        ],
+        [
+          233.0,
+          174.0
+        ],
+        [
+          233.0,
+          191.0
+        ],
+        [
+          72.0,
+          190.0
+        ]
+      ],
+      "text": "• Compact design with only dimensions",
+      "confidence": 0.957834602970826
+    },
+    {
+      "box": [
+        [
+          77.0,
+          184.0
+        ],
+        [
+          171.0,
+          187.0
+        ],
+        [
+          171.0,
+          204.0
+        ],
+        [
+          76.0,
+          201.0
+        ]
+      ],
+      "text": "of 850 *550*265mm",
+      "confidence": 0.9658301612910103
+    },
+    {
+      "box": [
+        [
+          470.0,
+          175.0
+        ],
+        [
+          641.0,
+          175.0
+        ],
+        [
+          641.0,
+          192.0
+        ],
+        [
+          470.0,
+          192.0
+        ]
+      ],
+      "text": "• Front single-line lidar obstade avoidance",
+      "confidence": 0.9416916593909264
+    },
+    {
+      "box": [
+        [
+          477.0,
+          188.0
+        ],
+        [
+          673.0,
+          188.0
+        ],
+        [
+          673.0,
+          203.0
+        ],
+        [
+          477.0,
+          203.0
+        ]
+      ],
+      "text": "+ 360 ° touch sensor + front and rear3D cameras",
+      "confidence": 0.9815725138846864
+    },
+    {
+      "box": [
+        [
+          73.0,
+          201.0
+        ],
+        [
+          252.0,
+          201.0
+        ],
+        [
+          252.0,
+          217.0
+        ],
+        [
+          73.0,
+          217.0
+        ]
+      ],
+      "text": "• Light and thin body with self-weight 120kg",
+      "confidence": 0.9807676009156487
+    },
+    {
+      "box": [
+        [
+          470.0,
+          199.0
+        ],
+        [
+          623.0,
+          201.0
+        ],
+        [
+          623.0,
+          217.0
+        ],
+        [
+          470.0,
+          216.0
+        ]
+      ],
+      "text": "• Voice alarm + light alarm + e-stop*2",
+      "confidence": 0.9436853061883878
+    },
+    {
+      "box": [
+        [
+          71.0,
+          211.0
+        ],
+        [
+          270.0,
+          212.0
+        ],
+        [
+          270.0,
+          232.0
+        ],
+        [
+          71.0,
+          231.0
+        ]
+      ],
+      "text": "Moduladesign support customizedexpansn",
+      "confidence": 0.8543288276383751
+    },
+    {
+      "box": [
+        [
+          507.0,
+          277.0
+        ],
+        [
+          686.0,
+          277.0
+        ],
+        [
+          686.0,
+          294.0
+        ],
+        [
+          507.0,
+          294.0
+        ]
+      ],
+      "text": "CInteligent and Flexible, Safe and Reliable",
+      "confidence": 0.9697068749472152
+    },
+    {
+      "box": [
+        [
+          515.0,
+          291.0
+        ],
+        [
+          711.0,
+          292.0
+        ],
+        [
+          711.0,
+          309.0
+        ],
+        [
+          515.0,
+          308.0
+        ]
+      ],
+      "text": "• Dynamic identification of shelf positioning and",
+      "confidence": 0.9622045481691555
+    },
+    {
+      "box": [
+        [
+          520.0,
+          304.0
+        ],
+        [
+          707.0,
+          304.0
+        ],
+        [
+          707.0,
+          321.0
+        ],
+        [
+          520.0,
+          321.0
+        ]
+      ],
+      "text": "automaticadjustment of center deviation and",
+      "confidence": 0.9706356941267501
+    },
+    {
+      "box": [
+        [
+          522.0,
+          318.0
+        ],
+        [
+          619.0,
+          320.0
+        ],
+        [
+          619.0,
+          337.0
+        ],
+        [
+          521.0,
+          334.0
+        ]
+      ],
+      "text": "Jacking is more precise",
+      "confidence": 0.9877918207127115
+    },
+    {
+      "box": [
+        [
+          516.0,
+          331.0
+        ],
+        [
+          704.0,
+          331.0
+        ],
+        [
+          704.0,
+          347.0
+        ],
+        [
+          516.0,
+          347.0
+        ]
+      ],
+      "text": "• Support fully-coverage secure Wi-Fi to ensure",
+      "confidence": 0.9660438666952417
+    },
+    {
+      "box": [
+        [
+          521.0,
+          345.0
+        ],
+        [
+          699.0,
+          345.0
+        ],
+        [
+          699.0,
+          361.0
+        ],
+        [
+          521.0,
+          361.0
+        ]
+      ],
+      "text": "personnel safety, break into restricted areas,",
+      "confidence": 0.9724686547465946
+    },
+    {
+      "box": [
+        [
+          44.0,
+          367.0
+        ],
+        [
+          186.0,
+          367.0
+        ],
+        [
+          186.0,
+          383.0
+        ],
+        [
+          44.0,
+          383.0
+        ]
+      ],
+      "text": "O Intelligent Charge Management",
+      "confidence": 0.9468717705458403
+    },
+    {
+      "box": [
+        [
+          522.0,
+          359.0
+        ],
+        [
+          638.0,
+          359.0
+        ],
+        [
+          638.0,
+          375.0
+        ],
+        [
+          522.0,
+          375.0
+        ]
+      ],
+      "text": "multiple vehicles stop safely",
+      "confidence": 0.9737697963056893
+    },
+    {
+      "box": [
+        [
+          53.0,
+          379.0
+        ],
+        [
+          132.0,
+          381.0
+        ],
+        [
+          132.0,
+          398.0
+        ],
+        [
+          53.0,
+          396.0
+        ]
+      ],
+      "text": "Jajes fUaeq dd7 *",
+      "confidence": 0.8462599778876585
+    },
+    {
+      "box": [
+        [
+          516.0,
+          372.0
+        ],
+        [
+          696.0,
+          372.0
+        ],
+        [
+          696.0,
+          389.0
+        ],
+        [
+          516.0,
+          389.0
+        ]
+      ],
+      "text": "• Automatic navigation in case of codes loss,",
+      "confidence": 0.9758361220359802
+    },
+    {
+      "box": [
+        [
+          53.0,
+          393.0
+        ],
+        [
+          236.0,
+          394.0
+        ],
+        [
+          236.0,
+          411.0
+        ],
+        [
+          53.0,
+          410.0
+        ]
+      ],
+      "text": "• High battery life, hurs on a single charge",
+      "confidence": 0.8910545225847851
+    },
+    {
+      "box": [
+        [
+          522.0,
+          386.0
+        ],
+        [
+          701.0,
+          386.0
+        ],
+        [
+          701.0,
+          402.0
+        ],
+        [
+          522.0,
+          402.0
+        ]
+      ],
+      "text": "dynamic correction back to the center of the",
+      "confidence": 0.9766178727149963
+    },
+    {
+      "box": [
+        [
+          55.0,
+          408.0
+        ],
+        [
+          275.0,
+          408.0
+        ],
+        [
+          275.0,
+          425.0
+        ],
+        [
+          55.0,
+          425.0
+        ]
+      ],
+      "text": "• Self-charging, 7 × 24 hours of uninterrupted peration",
+      "confidence": 0.9283108125839915
+    },
+    {
+      "box": [
+        [
+          295.0,
+          399.0
+        ],
+        [
+          393.0,
+          399.0
+        ],
+        [
+          393.0,
+          416.0
+        ],
+        [
+          295.0,
+          416.0
+        ]
+      ],
+      "text": "O Application Scenario",
+      "confidence": 0.958329597657377
+    },
+    {
+      "box": [
+        [
+          522.0,
+          400.0
+        ],
+        [
+          669.0,
+          400.0
+        ],
+        [
+          669.0,
+          417.0
+        ],
+        [
+          522.0,
+          417.0
+        ]
+      ],
+      "text": "trajectory higher system robustness",
+      "confidence": 0.974383921282632
+    },
+    {
+      "box": [
+        [
+          303.0,
+          410.0
+        ],
+        [
+          451.0,
+          411.0
+        ],
+        [
+          451.0,
+          431.0
+        ],
+        [
+          302.0,
+          430.0
+        ]
+      ],
+      "text": "3C material handling, photovoltaic",
+      "confidence": 0.9588649868965149
+    },
+    {
+      "box": [
+        [
+          53.0,
+          420.0
+        ],
+        [
+          271.0,
+          421.0
+        ],
+        [
+          271.0,
+          438.0
+        ],
+        [
+          53.0,
+          437.0
+        ]
+      ],
+      "text": "• Flexible charging method, wireless charging optional",
+      "confidence": 0.9523320120793802
+    },
+    {
+      "box": [
+        [
+          309.0,
+          426.0
+        ],
+        [
+          502.0,
+          426.0
+        ],
+        [
+          502.0,
+          443.0
+        ],
+        [
+          309.0,
+          443.0
+        ]
+      ],
+      "text": "shelf handling, PCBA copper clad sheet handling",
+      "confidence": 0.9635158827964295
+    },
+    {
+      "box": [
+        [
+          62.0,
+          477.0
+        ],
+        [
+          186.0,
+          480.0
+        ],
+        [
+          186.0,
+          499.0
+        ],
+        [
+          62.0,
+          497.0
+        ]
+      ],
+      "text": "Product Parameters",
+      "confidence": 0.9821670552094778
+    },
+    {
+      "box": [
+        [
+          190.0,
+          498.0
+        ],
+        [
+          238.0,
+          498.0
+        ],
+        [
+          238.0,
+          512.0
+        ],
+        [
+          190.0,
+          512.0
+        ]
+      ],
+      "text": "Standard",
+      "confidence": 0.9274120926856995
+    },
+    {
+      "box": [
+        [
+          241.0,
+          498.0
+        ],
+        [
+          290.0,
+          498.0
+        ],
+        [
+          290.0,
+          512.0
+        ],
+        [
+          241.0,
+          512.0
+        ]
+      ],
+      "text": "OStandard",
+      "confidence": 0.9544736610518562
+    },
+    {
+      "box": [
+        [
+          298.0,
+          498.0
+        ],
+        [
+          338.0,
+          498.0
+        ],
+        [
+          338.0,
+          512.0
+        ],
+        [
+          298.0,
+          512.0
+        ]
+      ],
+      "text": "-Standard",
+      "confidence": 0.9868012732929654
+    },
+    {
+      "box": [
+        [
+          543.0,
+          498.0
+        ],
+        [
+          616.0,
+          498.0
+        ],
+        [
+          616.0,
+          512.0
+        ],
+        [
+          543.0,
+          512.0
+        ]
+      ],
+      "text": "KMP 4001 difforlive",
+      "confidence": 0.8581404685974121
+    },
+    {
+      "box": [
+        [
+          299.0,
+          511.0
+        ],
+        [
+          382.0,
+          511.0
+        ],
+        [
+          382.0,
+          528.0
+        ],
+        [
+          299.0,
+          528.0
+        ]
+      ],
+      "text": "Dimenslon (LxWxH)",
+      "confidence": 0.8929075458470512
+    },
+    {
+      "box": [
+        [
+          544.0,
+          510.0
+        ],
+        [
+          614.0,
+          510.0
+        ],
+        [
+          614.0,
+          527.0
+        ],
+        [
+          544.0,
+          527.0
+        ]
+      ],
+      "text": "850*550*265mm",
+      "confidence": 0.9717890941179715
+    },
+    {
+      "box": [
+        [
+          317.0,
+          523.0
+        ],
+        [
+          364.0,
+          525.0
+        ],
+        [
+          363.0,
+          543.0
+        ],
+        [
+          316.0,
+          541.0
+        ]
+      ],
+      "text": "Lifthelight",
+      "confidence": 0.8113583515990864
+    },
+    {
+      "box": [
+        [
+          564.0,
+          525.0
+        ],
+        [
+          595.0,
+          525.0
+        ],
+        [
+          595.0,
+          540.0
+        ],
+        [
+          564.0,
+          540.0
+        ]
+      ],
+      "text": "60mm",
+      "confidence": 0.9919778257608414
+    },
+    {
+      "box": [
+        [
+          315.0,
+          536.0
+        ],
+        [
+          364.0,
+          538.0
+        ],
+        [
+          363.0,
+          556.0
+        ],
+        [
+          314.0,
+          554.0
+        ]
+      ],
+      "text": "Self-weight",
+      "confidence": 0.8574641915884885
+    },
+    {
+      "box": [
+        [
+          111.0,
+          546.0
+        ],
+        [
+          178.0,
+          548.0
+        ],
+        [
+          178.0,
+          562.0
+        ],
+        [
+          110.0,
+          560.0
+        ]
+      ],
+      "text": "Basic Parameters",
+      "confidence": 0.9737446196377277
+    },
+    {
+      "box": [
+        [
+          564.0,
+          538.0
+        ],
+        [
+          595.0,
+          538.0
+        ],
+        [
+          595.0,
+          557.0
+        ],
+        [
+          564.0,
+          557.0
+        ]
+      ],
+      "text": "120kg",
+      "confidence": 0.9930532455444336
+    },
+    {
+      "box": [
+        [
+          317.0,
+          552.0
+        ],
+        [
+          363.0,
+          552.0
+        ],
+        [
+          363.0,
+          569.0
+        ],
+        [
+          317.0,
+          569.0
+        ]
+      ],
+      "text": "Rated load",
+      "confidence": 0.9611113846302033
+    },
+    {
+      "box": [
+        [
+          564.0,
+          550.0
+        ],
+        [
+          596.0,
+          553.0
+        ],
+        [
+          595.0,
+          571.0
+        ],
+        [
+          563.0,
+          568.0
+        ]
+      ],
+      "text": "400kg",
+      "confidence": 0.9968068838119507
+    },
+    {
+      "box": [
+        [
+          287.0,
+          567.0
+        ],
+        [
+          395.0,
+          567.0
+        ],
+        [
+          395.0,
+          584.0
+        ],
+        [
+          287.0,
+          584.0
+        ]
+      ],
+      "text": "Minimum ground clearance",
+      "confidence": 0.9753736591339112
+    },
+    {
+      "box": [
+        [
+          564.0,
+          568.0
+        ],
+        [
+          595.0,
+          568.0
+        ],
+        [
+          595.0,
+          582.0
+        ],
+        [
+          564.0,
+          582.0
+        ]
+      ],
+      "text": "25mm",
+      "confidence": 0.9994146227836609
+    },
+    {
+      "box": [
+        [
+          305.0,
+          581.0
+        ],
+        [
+          375.0,
+          581.0
+        ],
+        [
+          375.0,
+          598.0
+        ],
+        [
+          305.0,
+          598.0
+        ]
+      ],
+      "text": "Navigatlon mode",
+      "confidence": 0.9654707945883274
+    },
+    {
+      "box": [
+        [
+          554.0,
+          581.0
+        ],
+        [
+          604.0,
+          581.0
+        ],
+        [
+          604.0,
+          598.0
+        ],
+        [
+          554.0,
+          598.0
+        ]
+      ],
+      "text": "SLAM & QR",
+      "confidence": 0.9753932158152262
+    },
+    {
+      "box": [
+        [
+          281.0,
+          594.0
+        ],
+        [
+          400.0,
+          595.0
+        ],
+        [
+          400.0,
+          612.0
+        ],
+        [
+          280.0,
+          610.0
+        ]
+      ],
+      "text": "Front laser Obstacle avoldance",
+      "confidence": 0.9084406584501267
+    },
+    {
+      "box": [
+        [
+          302.0,
+          606.0
+        ],
+        [
+          379.0,
+          609.0
+        ],
+        [
+          379.0,
+          626.0
+        ],
+        [
+          301.0,
+          623.0
+        ]
+      ],
+      "text": "Anti-collsion srips",
+      "confidence": 0.8984072804450989
+    },
+    {
+      "box": [
+        [
+          575.0,
+          598.0
+        ],
+        [
+          584.0,
+          598.0
+        ],
+        [
+          584.0,
+          607.0
+        ],
+        [
+          575.0,
+          607.0
+        ]
+      ],
+      "text": "$",
+      "confidence": 0.30731719732284546
+    },
+    {
+      "box": [
+        [
+          575.0,
+          611.0
+        ],
+        [
+          583.0,
+          611.0
+        ],
+        [
+          583.0,
+          619.0
+        ],
+        [
+          575.0,
+          619.0
+        ]
+      ],
+      "text": "+",
+      "confidence": 0.5068594217300415
+    },
+    {
+      "box": [
+        [
+          297.0,
+          621.0
+        ],
+        [
+          384.0,
+          621.0
+        ],
+        [
+          384.0,
+          638.0
+        ],
+        [
+          297.0,
+          638.0
+        ]
+      ],
+      "text": "30 obstacle avoidance",
+      "confidence": 0.9808750266120547
+    },
+    {
+      "box": [
+        [
+          109.0,
+          635.0
+        ],
+        [
+          178.0,
+          635.0
+        ],
+        [
+          178.0,
+          652.0
+        ],
+        [
+          109.0,
+          652.0
+        ]
+      ],
+      "text": "Safety Protecton",
+      "confidence": 0.9401765851413503
+    },
+    {
+      "box": [
+        [
+          312.0,
+          637.0
+        ],
+        [
+          368.0,
+          637.0
+        ],
+        [
+          368.0,
+          651.0
+        ],
+        [
+          312.0,
+          651.0
+        ]
+      ],
+      "text": "E-stop button",
+      "confidence": 0.9987915708468511
+    },
+    {
+      "box": [
+        [
+          575.0,
+          639.0
+        ],
+        [
+          583.0,
+          639.0
+        ],
+        [
+          583.0,
+          647.0
+        ],
+        [
+          575.0,
+          647.0
+        ]
+      ],
+      "text": "+",
+      "confidence": 0.5068594217300415
+    },
+    {
+      "box": [
+        [
+          315.0,
+          650.0
+        ],
+        [
+          367.0,
+          650.0
+        ],
+        [
+          367.0,
+          667.0
+        ],
+        [
+          315.0,
+          667.0
+        ]
+      ],
+      "text": "Volce alarm",
+      "confidence": 0.9398027708133062
+    },
+    {
+      "box": [
+        [
+          575.0,
+          653.0
+        ],
+        [
+          584.0,
+          653.0
+        ],
+        [
+          584.0,
+          662.0
+        ],
+        [
+          575.0,
+          662.0
+        ]
+      ],
+      "text": "?",
+      "confidence": 0.20112985372543335
+    },
+    {
+      "box": [
+        [
+          317.0,
+          665.0
+        ],
+        [
+          364.0,
+          665.0
+        ],
+        [
+          364.0,
+          679.0
+        ],
+        [
+          317.0,
+          679.0
+        ]
+      ],
+      "text": "Light alarm",
+      "confidence": 0.953449214498202
+    },
+    {
+      "box": [
+        [
+          313.0,
+          678.0
+        ],
+        [
+          367.0,
+          678.0
+        ],
+        [
+          367.0,
+          695.0
+        ],
+        [
+          313.0,
+          695.0
+        ]
+      ],
+      "text": "warning sign",
+      "confidence": 0.8917187849680582
+    },
+    {
+      "box": [
+        [
+          562.0,
+          687.0
+        ],
+        [
+          596.0,
+          690.0
+        ],
+        [
+          595.0,
+          708.0
+        ],
+        [
+          561.0,
+          705.0
+        ]
+      ],
+      "text": "1.5m/s",
+      "confidence": 0.9777690966924032
+    },
+    {
+      "box": [
+        [
+          574.0,
+          679.0
+        ],
+        [
+          584.0,
+          679.0
+        ],
+        [
+          584.0,
+          689.0
+        ],
+        [
+          574.0,
+          689.0
+        ]
+      ],
+      "text": "?",
+      "confidence": 0.2692839503288269
+    },
+    {
+      "box": [
+        [
+          316.0,
+          691.0
+        ],
+        [
+          365.0,
+          691.0
+        ],
+        [
+          365.0,
+          708.0
+        ],
+        [
+          316.0,
+          708.0
+        ]
+      ],
+      "text": "Max. speed",
+      "confidence": 0.9512178122997283
+    },
+    {
+      "box": [
+        [
+          103.0,
+          703.0
+        ],
+        [
+          184.0,
+          705.0
+        ],
+        [
+          184.0,
+          722.0
+        ],
+        [
+          102.0,
+          720.0
+        ]
+      ],
+      "text": "Motion Performance",
+      "confidence": 0.9833200805717044
+    },
+    {
+      "box": [
+        [
+          296.0,
+          707.0
+        ],
+        [
+          383.0,
+          707.0
+        ],
+        [
+          383.0,
+          721.0
+        ],
+        [
+          296.0,
+          721.0
+        ]
+      ],
+      "text": "Stop positlon accuracy",
+      "confidence": 0.949640918861736
+    },
+    {
+      "box": [
+        [
+          565.0,
+          706.0
+        ],
+        [
+          595.0,
+          706.0
+        ],
+        [
+          595.0,
+          721.0
+        ],
+        [
+          565.0,
+          721.0
+        ]
+      ],
+      "text": "±5mm",
+      "confidence": 0.9983317404985428
+    },
+    {
+      "box": [
+        [
+          304.0,
+          721.0
+        ],
+        [
+          377.0,
+          721.0
+        ],
+        [
+          377.0,
+          735.0
+        ],
+        [
+          304.0,
+          735.0
+        ]
+      ],
+      "text": "top angle accuracy",
+      "confidence": 0.9992821349038018
+    },
+    {
+      "box": [
+        [
+          567.0,
+          719.0
+        ],
+        [
+          593.0,
+          719.0
+        ],
+        [
+          593.0,
+          735.0
+        ],
+        [
+          567.0,
+          735.0
+        ]
+      ],
+      "text": "±0.50",
+      "confidence": 0.9733027577400207
+    },
+    {
+      "box": [
+        [
+          307.0,
+          731.0
+        ],
+        [
+          373.0,
+          734.0
+        ],
+        [
+          373.0,
+          751.0
+        ],
+        [
+          306.0,
+          748.0
+        ]
+      ],
+      "text": "Battery capacty",
+      "confidence": 0.9200008312861124
+    },
+    {
+      "box": [
+        [
+          566.0,
+          733.0
+        ],
+        [
+          584.0,
+          733.0
+        ],
+        [
+          584.0,
+          748.0
+        ],
+        [
+          566.0,
+          748.0
+        ]
+      ],
+      "text": "h",
+      "confidence": 0.7413961291313171
+    },
+    {
+      "box": [
+        [
+          106.0,
+          744.0
+        ],
+        [
+          182.0,
+          747.0
+        ],
+        [
+          182.0,
+          764.0
+        ],
+        [
+          105.0,
+          761.0
+        ]
+      ],
+      "text": "Battery parameters",
+      "confidence": 0.9701078600353665
+    },
+    {
+      "box": [
+        [
+          317.0,
+          746.0
+        ],
+        [
+          365.0,
+          746.0
+        ],
+        [
+          365.0,
+          763.0
+        ],
+        [
+          317.0,
+          763.0
+        ]
+      ],
+      "text": "Battery life",
+      "confidence": 0.8637173275152842
+    },
+    {
+      "box": [
+        [
+          500.0,
+          745.0
+        ],
+        [
+          657.0,
+          745.0
+        ],
+        [
+          657.0,
+          762.0
+        ],
+        [
+          500.0,
+          762.0
+        ]
+      ],
+      "text": ">1500 cycles (Fully charge and dlscharge)",
+      "confidence": 0.9351579802376884
+    },
+    {
+      "box": [
+        [
+          312.0,
+          762.0
+        ],
+        [
+          369.0,
+          762.0
+        ],
+        [
+          369.0,
+          776.0
+        ],
+        [
+          312.0,
+          776.0
+        ]
+      ],
+      "text": "Charging time",
+      "confidence": 0.9673276176819434
+    },
+    {
+      "box": [
+        [
+          565.0,
+          760.0
+        ],
+        [
+          596.0,
+          760.0
+        ],
+        [
+          596.0,
+          775.0
+        ],
+        [
+          565.0,
+          775.0
+        ]
+      ],
+      "text": "< 1.5 h",
+      "confidence": 0.9739130054201398
+    },
+    {
+      "box": [
+        [
+          296.0,
+          775.0
+        ],
+        [
+          385.0,
+          775.0
+        ],
+        [
+          385.0,
+          789.0
+        ],
+        [
+          296.0,
+          789.0
+        ]
+      ],
+      "text": "Operating temperature",
+      "confidence": 0.9898907939592997
+    },
+    {
+      "box": [
+        [
+          556.0,
+          773.0
+        ],
+        [
+          602.0,
+          773.0
+        ],
+        [
+          602.0,
+          790.0
+        ],
+        [
+          556.0,
+          790.0
+        ]
+      ],
+      "text": "-5°℃~45°℃",
+      "confidence": 0.7829421891106499
+    },
+    {
+      "box": [
+        [
+          325.0,
+          788.0
+        ],
+        [
+          356.0,
+          788.0
+        ],
+        [
+          356.0,
+          803.0
+        ],
+        [
+          325.0,
+          803.0
+        ]
+      ],
+      "text": "Nolses",
+      "confidence": 0.9303073968206134
+    },
+    {
+      "box": [
+        [
+          557.0,
+          785.0
+        ],
+        [
+          602.0,
+          787.0
+        ],
+        [
+          601.0,
+          805.0
+        ],
+        [
+          556.0,
+          803.0
+        ]
+      ],
+      "text": "65dB (A)",
+      "confidence": 0.8899067342281342
+    },
+    {
+      "box": [
+        [
+          129.0,
+          802.0
+        ],
+        [
+          159.0,
+          802.0
+        ],
+        [
+          159.0,
+          817.0
+        ],
+        [
+          129.0,
+          817.0
+        ]
+      ],
+      "text": "Others",
+      "confidence": 0.928695539633433
+    },
+    {
+      "box": [
+        [
+          322.0,
+          801.0
+        ],
+        [
+          357.0,
+          801.0
+        ],
+        [
+          357.0,
+          819.0
+        ],
+        [
+          322.0,
+          819.0
+        ]
+      ],
+      "text": "Display",
+      "confidence": 0.9657962237085614
+    },
+    {
+      "box": [
+        [
+          332.0,
+          817.0
+        ],
+        [
+          348.0,
+          817.0
+        ],
+        [
+          348.0,
+          830.0
+        ],
+        [
+          332.0,
+          830.0
+        ]
+      ],
+      "text": "5G",
+      "confidence": 0.9954445064067841
+    },
+    {
+      "box": [
+        [
+          316.0,
+          831.0
+        ],
+        [
+          366.0,
+          831.0
+        ],
+        [
+          366.0,
+          845.0
+        ],
+        [
+          316.0,
+          845.0
+        ]
+      ],
+      "text": "Certification",
+      "confidence": 0.9750158786773682
+    },
+    {
+      "box": [
+        [
+          63.0,
+          894.0
+        ],
+        [
+          246.0,
+          894.0
+        ],
+        [
+          246.0,
+          911.0
+        ],
+        [
+          63.0,
+          911.0
+        ]
+      ],
+      "text": "KUKA Robotics Guangdong Co., Ltd.",
+      "confidence": 0.999286149487351
+    },
+    {
+      "box": [
+        [
+          62.0,
+          907.0
+        ],
+        [
+          543.0,
+          907.0
+        ],
+        [
+          543.0,
+          926.0
+        ],
+        [
+          62.0,
+          926.0
+        ]
+      ],
+      "text": "Global Headquarters: No.889 Kungang Road, Xiaokunshan Town, Songjiang District, hanghai, China, 201614",
+      "confidence": 0.9578146285870496
+    },
+    {
+      "box": [
+        [
+          61.0,
+          919.0
+        ],
+        [
+          462.0,
+          919.0
+        ],
+        [
+          462.0,
+          938.0
+        ],
+        [
+          61.0,
+          938.0
+        ]
+      ],
+      "text": "Manufacturing Factory: No.3, Liaoxin Road, Shuikou Residential Committe, Beijiao Town,",
+      "confidence": 0.971386076405991
+    },
+    {
+      "box": [
+        [
+          168.0,
+          934.0
+        ],
+        [
+          459.0,
+          934.0
+        ],
+        [
+          459.0,
+          950.0
+        ],
+        [
+          168.0,
+          950.0
+        ]
+      ],
+      "text": "Shunde District, Foshan City, Guangdong Province, China, 528311",
+      "confidence": 0.9887115472838992
+    },
+    {
+      "box": [
+        [
+          63.0,
+          946.0
+        ],
+        [
+          176.0,
+          946.0
+        ],
+        [
+          176.0,
+          963.0
+        ],
+        [
+          63.0,
+          963.0
+        ]
+      ],
+      "text": "Website: www.kuka.com",
+      "confidence": 0.9761873313358852
+    },
+    {
+      "box": [
+        [
+          638.0,
+          942.0
+        ],
+        [
+          652.0,
+          942.0
+        ],
+        [
+          652.0,
+          954.0
+        ],
+        [
+          638.0,
+          954.0
+        ]
+      ],
+      "text": "?",
+      "confidence": 0.40807855129241943
+    },
+    {
+      "box": [
+        [
+          644.0,
+          951.0
+        ],
+        [
+          694.0,
+          953.0
+        ],
+        [
+          693.0,
+          970.0
+        ],
+        [
+          643.0,
+          968.0
+        ]
+      ],
+      "text": "KUKAAMR",
+      "confidence": 0.9791073458535331
+    },
+    {
+      "box": [
+        [
+          62.0,
+          963.0
+        ],
+        [
+          182.0,
+          963.0
+        ],
+        [
+          182.0,
+          979.0
+        ],
+        [
+          62.0,
+          979.0
+        ]
+      ],
+      "text": "Hotline: 021-5707 2630",
+      "confidence": 0.9994386624206196
+    },
+    {
+      "box": [
+        [
+          643.0,
+          964.0
+        ],
+        [
+          698.0,
+          966.0
+        ],
+        [
+          697.0,
+          980.0
+        ],
+        [
+          642.0,
+          978.0
+        ]
+      ],
+      "text": "pupem RPSO",
+      "confidence": 0.5599413976073265
+    },
+    {
+      "box": [
+        [
+          62.0,
+          985.0
+        ],
+        [
+          702.0,
+          985.0
+        ],
+        [
+          702.0,
+          1005.0
+        ],
+        [
+          62.0,
+          1005.0
+        ]
+      ],
+      "text": "Detailed infrmation on the features and usability ofthe products provided isforfence only and does not guarantee the features of these prodcts.",
+      "confidence": 0.8803432089882297
+    },
+    {
+      "box": [
+        [
+          61.0,
+          1006.0
+        ],
+        [
+          273.0,
+          1007.0
+        ],
+        [
+          273.0,
+          1026.0
+        ],
+        [
+          61.0,
+          1025.0
+        ]
+      ],
+      "text": "advance notice for any changes of technical data.",
+      "confidence": 0.9262052154054448
+    },
+    {
+      "box": [
+        [
+          62.0,
+          997.0
+        ],
+        [
+          706.0,
+          997.0
+        ],
+        [
+          706.0,
+          1015.0
+        ],
+        [
+          62.0,
+          1015.0
+        ]
+      ],
+      "text": "Please referto the signed contract forproduct delvery he company asumes noresponsibility orany errors oromissions stated here. There wil be no",
+      "confidence": 0.8917102387673418
+    },
+    {
+      "box": [
+        [
+          64.0,
+          1020.0
+        ],
+        [
+          124.0,
+          1020.0
+        ],
+        [
+          124.0,
+          1033.0
+        ],
+        [
+          64.0,
+          1033.0
+        ]
+      ],
+      "text": "@ 2022 KUKA",
+      "confidence": 0.9897116368467157
+    }
+  ],
+  "low_confidence_line_count": 7
+}

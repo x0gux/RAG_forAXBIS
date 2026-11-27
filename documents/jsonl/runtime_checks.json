@@ -1,0 +1,49 @@
+{
+  "health_http_status": 200,
+  "duplicate_upload_http_status": 409,
+  "duplicate_response": {
+    "detail": {
+      "code": "manual_already_exists",
+      "message": "같은 Markdown 원문이 이미 등록되어 있습니다."
+    }
+  },
+  "query": "KMP 400i rated load 400kg navigation",
+  "embedding_dimensions": 1024,
+  "global_hit_titles": [
+    "KMP+400i-0219_En",
+    "KMP+400i-0219_Cn",
+    "KMP+400i-0219_Cn",
+    "KMP+400i-0219_En",
+    "KMP+400i-0219_Cn"
+  ],
+  "scoped_title": "KMP+400i-0219_En",
+  "scoped_hits": [
+    {
+      "chunk_id": "2d560b7a-dc28-5d53-8e7c-322c3aad6f73",
+      "page_number": 1,
+      "line_start": 7,
+      "line_end": 7,
+      "score": 0.72171426,
+      "contains_400kg": false
+    },
+    {
+      "chunk_id": "eb2c399a-d777-5616-bde7-6161d2be6730",
+      "page_number": 1,
+      "line_start": 11,
+      "line_end": 11,
+      "score": 0.6870431,
+      "contains_400kg": true
+    },
+    {
+      "chunk_id": "8a68fcc4-709f-5a56-81ba-0b40986fd729",
+      "page_number": 2,
+      "line_start": 76,
+      "line_end": 101,
+      "score": 0.64781994,
+      "contains_400kg": true
+    }
+  ],
+  "document_count_unchanged": 50,
+  "vector_count_unchanged": 4264,
+  "external_llm_calls": 0
+}

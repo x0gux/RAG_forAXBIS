@@ -1,0 +1,44 @@
+{
+  "completed_at": "2026-11-11T15:32:09.957256+09:00",
+  "method": "원본 PDF를 Adobe Reader에서 열어 해당 문구를 검색하고 실제 렌더링을 확대하여 시각 대조했다. 아래 두 교정 외에 본문을 변경하지 않았다.",
+  "external_ai_services_used": false,
+  "documents": [
+    {
+      "source": "Files/AMR产品手册.pdf",
+      "source_sha256": "8f4c96079bd201a045daadd9333539d88bff8f6c37a8a356562a468d3207ea73",
+      "markdown": "documents/application_exports/8f4c96079bd201a045daadd9333539d88bff8f6c37a8a356562a468d3207ea73.md",
+      "markdown_sha256": "5a2ee7bb9e5fefebccdb07cc0e38c2eadf4ede1ad5afd5dfc939ae3244cb4b21",
+      "actual_pdf_page": 9,
+      "printed_pages": "016_017",
+      "zoom_percent": 200,
+      "before": "PLd�",
+      "after": "PLd",
+      "reason": "원본의 PLd 다음에는 인쇄된 구두점이나 대체문자 모양이 없고 간격 다음에 Cat.3安全等级가 이어진다. 잘못 추출된 U+FFFD만 삭제하고 기존 공백과 줄바꿈은 유지했다. 쉼표나 다른 기호를 추정해 추가하지 않았다.",
+      "evidence": "documents/application_exports/images/cn-pld-glyph-200.png",
+      "evidence_sha256": "4563f5589fc19269c47eaccb59500ec0e9d51b8d4a7cc49ab05e295ff62db90c",
+      "replacement_character_count_after": 0,
+      "private_use_character_count_after": 0
+    },
+    {
+      "source": "Files/AMR手册英文2026.04.pdf",
+      "source_sha256": "cc742ccb1a8d5fd83d4b215581806333c15155292160b5adc326ecca51a00d0b",
+      "markdown": "documents/application_exports/cc742ccb1a8d5fd83d4b215581806333c15155292160b5adc326ecca51a00d0b.md",
+      "markdown_sha256": "dcd52caa096a67fef6504e526bb39ada86d76c06e4acc10f4c7b9394e97ee29a",
+      "actual_pdf_page": 4,
+      "printed_pages": "006_007",
+      "zoom_percent": 125,
+      "before": "department:�",
+      "after": "department:KUKA",
+      "reason": "Milestones의 2016 항목에 department:KUKA 다음 줄 Robotics.가 명확하게 인쇄되어 있다. 해당 대체문자를 실제 보이는 KUKA로 복원했다. 원문의 itS와 다른 표현은 그대로 유지했다.",
+      "evidence": "documents/application_exports/images/en-robotics-glyph-detail.png",
+      "evidence_sha256": "3dce12fdba6340d3659c00848ab7015431ca8cf6474a734e001ef892ed0a6272",
+      "replacement_character_count_after": 0,
+      "private_use_character_count_after": 0
+    }
+  ],
+  "gui_cleanup": {
+    "reader_topmost_restored": true,
+    "reader_all_review_tabs_closed": true,
+    "user_application_settings_unchanged": true
+  }
+}

@@ -1,0 +1,865 @@
+{
+  "image_path": "C:\\Users\\AXBIS\\Desktop\\LLMRAG\\documents\\application_exports\\images\\45bbeaf1f9f05af057346c8c2e3e9c5fdc39cb52268fc5c591bc88871e4778d8-page-1.png",
+  "markdown": "KUKA\n\nAMR\n\nA new generation:\n\n_KMP400i\n\nBring your logistics automation\n\nKMP 400i Product highlights\n\ninto the next level\n\nP series appearance upgrade,lightweight modeling, thin body:\n\nsize 850 × 550 × 265mm (L*W*H) with self- weight 120kg\n\nThe KMP 400i is a single load of\n\n• Multiple Navigation: SLAM,QR Code and V-SLAM\n\n400kg latent jacking autonomous\n\n• High Environmental Adaptability: high dynamic environmental adaptability , and meet the\n\nenvironmental dynamic change rate of less than 55%\n\nmobile robot based on SLAM & QR\n\n• Intelligent obstacle Avoidance: laser obstacle avoidance, front and rear 3D camera stereo\n\nobstacle avoidance, intelligent obstacle avoidance\n\ncode navigation. It has modular\n\n• High Speed Communication: support 5G and industrial Wi-Fi communication\n\ndesign and versatile interfaces, which\n\n• Good Human-computer Interaction: LCD display, intuitive and simple\n\ncan achieve quick customization,\n\n• Greatly Improve Eficiency: max. speed 1.5m/s\n\n• High Positioning Accuracy, More Stable Operation: parking accuracy ± 5mm /± 0.59\n\nand improve the flexibility, efficiency,\n\n360° All-round Security Protection:\n\nsafety and intelligence of customer\n\nfront lidar + 360 ° touch sensor+ 2* e-stop + voice/light alarm + front and rear3D camera\n\n• Cargo Location Identification and Adjustment: dynamic identification of shelf positioning\n\nproduction lines. KMP 400i can\n\nand automatic adjustment of center position deviation\n\nbe widely used in 3C, PCB, SMT,\n\n• Instant Parking in Secure Area:\n\nmultiple vehicles stop in a safe area in time to efectively ensure the safety of personnel\n\nE-commerce logistics and other\n\n• System Robustness Upgrade:\n\nwhen running codes lost, it automatically patrols and corrects deviations\n\nindustries.\n\n7 × 24 Uninterruped operation: self-charging; 8 hours operation on a single charge\n",
+  "lines": [
+    {
+      "box": [
+        [
+          59.0,
+          55.0
+        ],
+        [
+          207.0,
+          55.0
+        ],
+        [
+          207.0,
+          88.0
+        ],
+        [
+          59.0,
+          88.0
+        ]
+      ],
+      "text": "KUKA",
+      "confidence": 0.9911920577287674
+    },
+    {
+      "box": [
+        [
+          276.0,
+          53.0
+        ],
+        [
+          397.0,
+          53.0
+        ],
+        [
+          397.0,
+          90.0
+        ],
+        [
+          276.0,
+          90.0
+        ]
+      ],
+      "text": "AMR",
+      "confidence": 0.9853341182072958
+    },
+    {
+      "box": [
+        [
+          60.0,
+          128.0
+        ],
+        [
+          213.0,
+          130.0
+        ],
+        [
+          213.0,
+          153.0
+        ],
+        [
+          60.0,
+          151.0
+        ]
+      ],
+      "text": "A new generation:",
+      "confidence": 0.994075224680059
+    },
+    {
+      "box": [
+        [
+          65.0,
+          153.0
+        ],
+        [
+          155.0,
+          153.0
+        ],
+        [
+          155.0,
+          174.0
+        ],
+        [
+          65.0,
+          174.0
+        ]
+      ],
+      "text": "_KMP400i",
+      "confidence": 0.8784389048814774
+    },
+    {
+      "box": [
+        [
+          62.0,
+          658.0
+        ],
+        [
+          286.0,
+          659.0
+        ],
+        [
+          285.0,
+          682.0
+        ],
+        [
+          62.0,
+          681.0
+        ]
+      ],
+      "text": "Bring your logistics automation",
+      "confidence": 0.984986545578126
+    },
+    {
+      "box": [
+        [
+          317.0,
+          659.0
+        ],
+        [
+          507.0,
+          660.0
+        ],
+        [
+          507.0,
+          680.0
+        ],
+        [
+          317.0,
+          679.0
+        ]
+      ],
+      "text": "KMP 400i Product highlights",
+      "confidence": 0.9377440964734113
+    },
+    {
+      "box": [
+        [
+          63.0,
+          684.0
+        ],
+        [
+          184.0,
+          682.0
+        ],
+        [
+          184.0,
+          702.0
+        ],
+        [
+          63.0,
+          704.0
+        ]
+      ],
+      "text": "into the next level",
+      "confidence": 0.988382057139748
+    },
+    {
+      "box": [
+        [
+          319.0,
+          682.0
+        ],
+        [
+          598.0,
+          682.0
+        ],
+        [
+          598.0,
+          699.0
+        ],
+        [
+          319.0,
+          699.0
+        ]
+      ],
+      "text": "P series appearance upgrade,lightweight modeling, thin body:",
+      "confidence": 0.9574027159174935
+    },
+    {
+      "box": [
+        [
+          323.0,
+          692.0
+        ],
+        [
+          571.0,
+          693.0
+        ],
+        [
+          571.0,
+          710.0
+        ],
+        [
+          323.0,
+          709.0
+        ]
+      ],
+      "text": "size 850 × 550 × 265mm (L*W*H) with self- weight 120kg",
+      "confidence": 0.9538851821864093
+    },
+    {
+      "box": [
+        [
+          64.0,
+          706.0
+        ],
+        [
+          286.0,
+          706.0
+        ],
+        [
+          286.0,
+          726.0
+        ],
+        [
+          64.0,
+          726.0
+        ]
+      ],
+      "text": "The KMP 400i is a single load of",
+      "confidence": 0.972667533904314
+    },
+    {
+      "box": [
+        [
+          315.0,
+          708.0
+        ],
+        [
+          540.0,
+          707.0
+        ],
+        [
+          540.0,
+          727.0
+        ],
+        [
+          315.0,
+          728.0
+        ]
+      ],
+      "text": "• Multiple Navigation: SLAM,QR Code and V-SLAM",
+      "confidence": 0.9297146855489068
+    },
+    {
+      "box": [
+        [
+          63.0,
+          729.0
+        ],
+        [
+          286.0,
+          730.0
+        ],
+        [
+          285.0,
+          749.0
+        ],
+        [
+          63.0,
+          748.0
+        ]
+      ],
+      "text": "400kg latent jacking autonomous",
+      "confidence": 0.9838014398851702
+    },
+    {
+      "box": [
+        [
+          319.0,
+          727.0
+        ],
+        [
+          713.0,
+          727.0
+        ],
+        [
+          713.0,
+          744.0
+        ],
+        [
+          319.0,
+          744.0
+        ]
+      ],
+      "text": "• High Environmental Adaptability: high dynamic environmental adaptability , and meet the",
+      "confidence": 0.9676891909705267
+    },
+    {
+      "box": [
+        [
+          325.0,
+          740.0
+        ],
+        [
+          549.0,
+          740.0
+        ],
+        [
+          549.0,
+          752.0
+        ],
+        [
+          325.0,
+          752.0
+        ]
+      ],
+      "text": "environmental dynamic change rate of less than 55%",
+      "confidence": 0.9859598577022552
+    },
+    {
+      "box": [
+        [
+          64.0,
+          753.0
+        ],
+        [
+          284.0,
+          753.0
+        ],
+        [
+          284.0,
+          770.0
+        ],
+        [
+          64.0,
+          770.0
+        ]
+      ],
+      "text": "mobile robot based on SLAM & QR",
+      "confidence": 0.9976917985946901
+    },
+    {
+      "box": [
+        [
+          317.0,
+          753.0
+        ],
+        [
+          702.0,
+          754.0
+        ],
+        [
+          702.0,
+          771.0
+        ],
+        [
+          317.0,
+          770.0
+        ]
+      ],
+      "text": "• Intelligent obstacle Avoidance: laser obstacle avoidance, front and rear 3D camera stereo",
+      "confidence": 0.9524096836755563
+    },
+    {
+      "box": [
+        [
+          324.0,
+          767.0
+        ],
+        [
+          538.0,
+          767.0
+        ],
+        [
+          538.0,
+          783.0
+        ],
+        [
+          324.0,
+          783.0
+        ]
+      ],
+      "text": "obstacle avoidance, intelligent obstacle avoidance",
+      "confidence": 0.9788715797662735
+    },
+    {
+      "box": [
+        [
+          65.0,
+          777.0
+        ],
+        [
+          285.0,
+          777.0
+        ],
+        [
+          285.0,
+          794.0
+        ],
+        [
+          65.0,
+          794.0
+        ]
+      ],
+      "text": "code navigation. It has modular",
+      "confidence": 0.991192392764553
+    },
+    {
+      "box": [
+        [
+          317.0,
+          782.0
+        ],
+        [
+          653.0,
+          782.0
+        ],
+        [
+          653.0,
+          799.0
+        ],
+        [
+          317.0,
+          799.0
+        ]
+      ],
+      "text": "• High Speed Communication: support 5G and industrial Wi-Fi communication",
+      "confidence": 0.9567206614726299
+    },
+    {
+      "box": [
+        [
+          66.0,
+          800.0
+        ],
+        [
+          284.0,
+          800.0
+        ],
+        [
+          284.0,
+          817.0
+        ],
+        [
+          66.0,
+          817.0
+        ]
+      ],
+      "text": "design and versatile interfaces, which",
+      "confidence": 0.977616609671177
+    },
+    {
+      "box": [
+        [
+          317.0,
+          799.0
+        ],
+        [
+          621.0,
+          799.0
+        ],
+        [
+          621.0,
+          816.0
+        ],
+        [
+          317.0,
+          816.0
+        ]
+      ],
+      "text": "• Good Human-computer Interaction: LCD display, intuitive and simple",
+      "confidence": 0.9866103863014895
+    },
+    {
+      "box": [
+        [
+          63.0,
+          822.0
+        ],
+        [
+          285.0,
+          823.0
+        ],
+        [
+          284.0,
+          843.0
+        ],
+        [
+          63.0,
+          842.0
+        ]
+      ],
+      "text": "can achieve quick customization,",
+      "confidence": 0.974565077573061
+    },
+    {
+      "box": [
+        [
+          318.0,
+          817.0
+        ],
+        [
+          526.0,
+          817.0
+        ],
+        [
+          526.0,
+          834.0
+        ],
+        [
+          318.0,
+          834.0
+        ]
+      ],
+      "text": "• Greatly Improve Eficiency: max. speed 1.5m/s",
+      "confidence": 0.954415614190309
+    },
+    {
+      "box": [
+        [
+          317.0,
+          833.0
+        ],
+        [
+          679.0,
+          833.0
+        ],
+        [
+          679.0,
+          850.0
+        ],
+        [
+          317.0,
+          850.0
+        ]
+      ],
+      "text": "• High Positioning Accuracy, More Stable Operation: parking accuracy ± 5mm /± 0.59",
+      "confidence": 0.9517207276530382
+    },
+    {
+      "box": [
+        [
+          63.0,
+          845.0
+        ],
+        [
+          284.0,
+          846.0
+        ],
+        [
+          283.0,
+          866.0
+        ],
+        [
+          63.0,
+          865.0
+        ]
+      ],
+      "text": "and improve the flexibility, efficiency,",
+      "confidence": 0.9394211456179619
+    },
+    {
+      "box": [
+        [
+          320.0,
+          850.0
+        ],
+        [
+          479.0,
+          850.0
+        ],
+        [
+          479.0,
+          866.0
+        ],
+        [
+          320.0,
+          866.0
+        ]
+      ],
+      "text": "360° All-round Security Protection:",
+      "confidence": 0.9458927015463511
+    },
+    {
+      "box": [
+        [
+          63.0,
+          869.0
+        ],
+        [
+          283.0,
+          869.0
+        ],
+        [
+          283.0,
+          888.0
+        ],
+        [
+          63.0,
+          888.0
+        ]
+      ],
+      "text": "safety and intelligence of customer",
+      "confidence": 0.9940314037459237
+    },
+    {
+      "box": [
+        [
+          324.0,
+          861.0
+        ],
+        [
+          705.0,
+          861.0
+        ],
+        [
+          705.0,
+          878.0
+        ],
+        [
+          324.0,
+          878.0
+        ]
+      ],
+      "text": "front lidar + 360 ° touch sensor+ 2* e-stop + voice/light alarm + front and rear3D camera",
+      "confidence": 0.96098140116488
+    },
+    {
+      "box": [
+        [
+          319.0,
+          878.0
+        ],
+        [
+          706.0,
+          878.0
+        ],
+        [
+          706.0,
+          894.0
+        ],
+        [
+          319.0,
+          894.0
+        ]
+      ],
+      "text": "• Cargo Location Identification and Adjustment: dynamic identification of shelf positioning",
+      "confidence": 0.9805943278165964
+    },
+    {
+      "box": [
+        [
+          64.0,
+          891.0
+        ],
+        [
+          286.0,
+          891.0
+        ],
+        [
+          286.0,
+          911.0
+        ],
+        [
+          64.0,
+          911.0
+        ]
+      ],
+      "text": "production lines. KMP 400i can",
+      "confidence": 0.9825166602929433
+    },
+    {
+      "box": [
+        [
+          323.0,
+          890.0
+        ],
+        [
+          558.0,
+          890.0
+        ],
+        [
+          558.0,
+          906.0
+        ],
+        [
+          323.0,
+          906.0
+        ]
+      ],
+      "text": "and automatic adjustment of center position deviation",
+      "confidence": 0.9821401459199411
+    },
+    {
+      "box": [
+        [
+          64.0,
+          914.0
+        ],
+        [
+          285.0,
+          914.0
+        ],
+        [
+          285.0,
+          934.0
+        ],
+        [
+          64.0,
+          934.0
+        ]
+      ],
+      "text": "be widely used in 3C, PCB, SMT,",
+      "confidence": 0.9965711793591899
+    },
+    {
+      "box": [
+        [
+          319.0,
+          906.0
+        ],
+        [
+          463.0,
+          906.0
+        ],
+        [
+          463.0,
+          922.0
+        ],
+        [
+          319.0,
+          922.0
+        ]
+      ],
+      "text": "• Instant Parking in Secure Area:",
+      "confidence": 0.9794510873881254
+    },
+    {
+      "box": [
+        [
+          324.0,
+          917.0
+        ],
+        [
+          693.0,
+          917.0
+        ],
+        [
+          693.0,
+          934.0
+        ],
+        [
+          324.0,
+          934.0
+        ]
+      ],
+      "text": "multiple vehicles stop in a safe area in time to efectively ensure the safety of personnel",
+      "confidence": 0.9655998478333155
+    },
+    {
+      "box": [
+        [
+          66.0,
+          939.0
+        ],
+        [
+          284.0,
+          939.0
+        ],
+        [
+          284.0,
+          956.0
+        ],
+        [
+          66.0,
+          956.0
+        ]
+      ],
+      "text": "E-commerce logistics and other",
+      "confidence": 0.9942927340666453
+    },
+    {
+      "box": [
+        [
+          319.0,
+          935.0
+        ],
+        [
+          454.0,
+          935.0
+        ],
+        [
+          454.0,
+          951.0
+        ],
+        [
+          319.0,
+          951.0
+        ]
+      ],
+      "text": "• System Robustness Upgrade:",
+      "confidence": 0.9683381233896527
+    },
+    {
+      "box": [
+        [
+          325.0,
+          946.0
+        ],
+        [
+          634.0,
+          946.0
+        ],
+        [
+          634.0,
+          962.0
+        ],
+        [
+          325.0,
+          962.0
+        ]
+      ],
+      "text": "when running codes lost, it automatically patrols and corrects deviations",
+      "confidence": 0.985327369137986
+    },
+    {
+      "box": [
+        [
+          61.0,
+          958.0
+        ],
+        [
+          134.0,
+          960.0
+        ],
+        [
+          133.0,
+          981.0
+        ],
+        [
+          60.0,
+          979.0
+        ]
+      ],
+      "text": "industries.",
+      "confidence": 0.9891833121126349
+    },
+    {
+      "box": [
+        [
+          318.0,
+          963.0
+        ],
+        [
+          674.0,
+          963.0
+        ],
+        [
+          674.0,
+          980.0
+        ],
+        [
+          318.0,
+          980.0
+        ]
+      ],
+      "text": "7 × 24 Uninterruped operation: self-charging; 8 hours operation on a single charge",
+      "confidence": 0.9535604528633945
+    }
+  ],
+  "low_confidence_line_count": 0
+}
