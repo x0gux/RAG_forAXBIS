@@ -68,11 +68,10 @@ python -m scripts.run_server
 | 장비 목록 조회·자동 검색 후보·토큰·재검색 한도 | `rag_*` |
 | 대화 보관 수·유효 시간·후속 질문 재작성 한도 | `conversation_max_turns`, `conversation_ttl_seconds`, `conversation_rewrite_max_tokens` |
 | 색인 점검 주기·동시 작업 잠금 제한 | `index_check_interval_seconds`, `index_lock_timeout_ms` |
-| AI 제공자별 API 주소 | `openai_api_base_url`, `anthropic_api_base_url` |
-| OpenAI Responses 모델별 지원 추론 수준 | `openai_models` |
+| AI 제공자별 API 주소 | `openai_api_base_url`, `anthropic_api_base_url`, `gemini_api_base_url`, `nvidia_api_base_url` |
 | 요청·연결 제한 시간 | `http_timeout`, `http_connect_timeout`, `llm_timeout`, `database_connect_timeout`, `qdrant_timeout` |
 
-비밀값은 JSON에 넣지 않고 환경변수나 프로젝트 루트의 `.env`에 보관합니다. 사용하는 항목은 `DATABASE_PASSWORD`, `POSTGRES_ADMIN_PASSWORD`, `QDRANT_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, 기존 공통 키인 `LLM_API_KEY`이며, `.env`는 Git에 포함하지 않습니다. 같은 이름의 비밀 환경변수는 `.env`보다 우선합니다. 제공자별 키가 공통 키보다 우선하며, 공통 키는 `sk-ant-` 접두어이면 Claude, 그 외 `sk-` 접두어이면 OpenAI로 판별합니다. 접두어를 판별할 수 없으면 채팅 UI에서 제공자를 선택하고 키를 입력할 수 있습니다.
+비밀값은 JSON에 넣지 않고 환경변수나 프로젝트 루트의 `.env`에 보관합니다. 사용하는 항목은 `DATABASE_PASSWORD`, `POSTGRES_ADMIN_PASSWORD`, `QDRANT_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY`, 기존 공통 키인 `LLM_API_KEY`이며, `.env`는 Git에 포함하지 않습니다. 같은 이름의 비밀 환경변수는 `.env`보다 우선합니다. 제공자별 키가 공통 키보다 우선하며, 공통 키는 `sk-ant-` 접두어이면 Claude, 그 외 `sk-` 접두어이면 OpenAI로 판별합니다. 접두어를 판별할 수 없으면 채팅 UI에서 제공자를 선택하고 키를 입력할 수 있습니다.
 
 제공자·모델·추론 수준은 채팅 UI 또는 질문 요청에서 선택하므로 JSON을 편집하거나 서버를 재시작할 필요가 없습니다. UI에 입력한 API 키는 현재 브라우저 세션과 해당 API 요청에서만 사용하며 JSON·`.env`·대화 이력·로그·응답에 저장하거나 노출하지 않습니다. 환경변수나 `.env`의 등록 키를 바꾸었을 때는 서버를 다시 실행합니다.
 
@@ -433,7 +432,7 @@ JSONL은 한 줄에 `ManualChunk` 하나를 저장합니다. `content`의 줄바
 
 `POST api_prefix/llm/models`는 `{"provider": "anthropic"}` 또는 `{"provider": "openai"}`를 받아 등록 키로 모델 목록을 조회합니다. UI나 직접 호출에서 입력한 키를 사용하려면 같은 요청 본문에 선택적 `api_key`를 전달합니다. 응답은 `provider`와 `models`이며 각 모델은 `provider`, `id`, `label` 및 OpenAI의 `reasoning_efforts` 또는 Claude의 `efforts`를 포함합니다. 키는 응답하지 않습니다.
 
-OpenAI는 [app/services/openai_provider.py](app/services/openai_provider.py)가 Responses API를 사용합니다. [OpenAI 모델 조회 API](https://developers.openai.com/api/reference/resources/models/methods/list)는 모델별 추론 수준과 Responses 지원 여부를 제공하지 않으므로, API에서 조회한 모델과 JSON의 `openai_models`를 대조한 항목만 선택지로 보여 줍니다. 현재 catalog에는 `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-sol`과 각 모델이 지원하는 `low`, `medium`, `high`, `xhigh`, `max`가 들어 있습니다. 모델별 지원 값은 [공식 모델 catalog](https://developers.openai.com/api/docs/models)와 [GPT-6.1 Sol 문서](https://developers.openai.com/api/docs/models/gpt-6.1-sol)를 기준으로 관리합니다. catalog는 현재 선택한 모델을 저장하는 곳이 아닙니다.
+OpenAI는 [app/services/openai_provider.py](app/services/openai_provider.py)가 Responses API를 사용합니다. [OpenAI 모델 조회 API](https://developers.openai.com/api/reference/resources/models/methods/list)는 모델별 추론 수준과 Responses 지원 여부를 제공하지 않으므로, API에서 조회한 모델 중 `gpt-`·`o숫자`·`chatgpt`로 시작하는 채팅 모델만 선택지로 보여 주고 임베딩·TTS·이미지 모델은 제외합니다. 조회한 모델에는 공통 추론 수준(`minimal`, `low`, `medium`, `high`)을 제안하며, 기본인 자동은 수준을 생략합니다. 지원하지 않는 모델에 추론 수준을 명시하면 해당 오류를 그대로 알립니다.
 
 Claude는 [app/services/anthropic_provider.py](app/services/anthropic_provider.py)가 Messages API를 사용합니다. [Claude 모델 조회 API](https://platform.claude.com/docs/en/api/models/list)에서 활성 모델과 `capabilities.effort`의 지원 여부를 읽으며, 모델별로 지원하는 추론 수준만 보여 줍니다. Sonnet을 우선하고 같은 계열 안에서는 API가 반환한 최신순을 유지합니다. 모델 목록을 가져오지 못하거나 사용 가능한 모델이 없으면 고정된 대체 모델로 숨기지 않고 `502` 오류로 알립니다.
 
@@ -462,7 +461,11 @@ OpenAI를 선택할 때는 `llm`을 다음처럼 전달합니다.
 
 추론 수준을 생략하거나 `null`로 전달하면 제공자의 요청에서 해당 파라미터를 생략해 모델 기본값을 사용합니다. OpenAI의 명시적 선택은 `reasoning.effort`, Claude의 명시적 선택은 `output_config.effort`에 전달합니다. 질문마다 모델 목록을 다시 확인하고 Pydantic에서 모델 접근 권한과 해당 모델의 추론 수준을 검증하므로 잘못된 모델·추론 수준은 `422`를 반환합니다. 검증 오류 응답에서도 API 키가 포함된 입력 원문을 제외합니다.
 
-JSON에는 `openai_api_base_url`, `anthropic_api_base_url`, `openai_models`, `llm_timeout`을 관리합니다. Anthropic SDK가 `/v1/messages`와 `/v1/messages/count_tokens`를 붙이므로 `anthropic_api_base_url`에는 `/v1`을 넣지 않습니다. 주소는 SDK의 별도 환경변수에서 대체하지 않으며 `llm_timeout`은 두 제공자에 공통 적용합니다.
+JSON에는 `openai_api_base_url`, `anthropic_api_base_url`, `gemini_api_base_url`, `nvidia_api_base_url`, `llm_timeout`을 관리합니다. Anthropic SDK가 `/v1/messages`와 `/v1/messages/count_tokens`를 붙이므로 `anthropic_api_base_url`에는 `/v1`을 넣지 않습니다. 주소는 SDK의 별도 환경변수에서 대체하지 않으며 `llm_timeout`은 모든 제공자에 공통 적용합니다.
+
+Gemini는 [app/services/gemini_provider.py](app/services/gemini_provider.py)가 REST API를 직접 호출합니다. 모델 조회는 [모델 목록 API](https://ai.google.dev/api/models#method-models-list)의 결과 중 `generateContent`를 지원하는 모델만 골라 `displayName`을 표시하고, 생성은 `generateContent`로 답변을 만듭니다. JSON 응답 형식은 `responseMimeType`과 지시문으로 처리하고, 토큰 계산은 같은 입력의 `countTokens`를 사용합니다. 키는 URL이 아닌 `x-goog-api-key` 헤더로 전달합니다. 제공자가 추론 수준 선택지를 주지 않으므로 추론 수준 선택은 비활성화됩니다.
+
+NVIDIA NIM은 [app/services/nvidia_provider.py](app/services/nvidia_provider.py)가 OpenAI 호환 chat completions를 사용합니다. 모델 목록과 생성은 NIM의 OpenAI 호환 엔드포인트를 그대로 사용하고, JSON 응답 형식은 지원이 모델마다 다르므로 지시문과 검증으로 처리합니다. NIM에는 토큰 계산 API가 없어 생성과 같은 최종 메시지를 토크나이저로 근사하며, 이 값은 근사치이므로 근거 예산이 실제와 소폭 다를 수 있습니다. 제공자가 추론 수준 선택지를 주지 않으므로 추론 수준 선택은 비활성화됩니다.
 
 Claude의 `system` 메시지는 최상위 `system` 지시로 모으고, `user`·`assistant` 대화는 순서를 유지합니다. 공통 `response_format="json"`에는 별도 JSON 스키마가 없으므로 JSON 객체만 반환하도록 지시하고 Pydantic으로 응답을 검증합니다. [Claude 구조화 출력](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)의 스키마 강제 방식과는 다르며, 유효하지 않은 JSON은 `502` 오류로 알립니다. JSON 지시와 선택한 추론 수준은 토큰 계산에도 동일하게 전달합니다. [Anthropic 토큰 계산 API](https://platform.claude.com/docs/en/api/messages/count_tokens)는 `output_config.effort`를 지원하며, 계산 결과는 추정치이므로 실제 생성 사용량과 소폭 다를 수 있습니다.
 
@@ -500,6 +503,8 @@ app/
   services/
     llm.py
     anthropic_provider.py
+    gemini_provider.py
+    nvidia_provider.py
     openai_provider.py
     manuals.py
     manual_metadata.py
@@ -533,6 +538,8 @@ scripts/
   download_models.py
 tests/
   test_anthropic_provider.py
+  test_gemini_provider.py
+  test_nvidia_provider.py
   test_config.py
   test_runtime.py
   test_install_runtime.py
@@ -570,7 +577,7 @@ python -m unittest discover -s tests -v
 ## 다음 작업 순서
 
 1. 실제 매뉴얼 한 개를 Markdown으로 정리해 업로드하고, 보관된 원본·JSONL과 분할된 표·줄 출처를 확인합니다.
-2. 채팅 UI에서 제공자를 선택하고 API 키를 연결한 뒤 모델·추론 수준을 선택해 실제 매뉴얼 질문으로 답변·출처·근거 부족 처리를 확인합니다. 등록 키를 사용하려면 환경변수나 `.env`에 `OPENAI_API_KEY` 또는 `ANTHROPIC_API_KEY`를 설정할 수 있습니다. 실제 유료 AI API 호출부터 사용료가 발생합니다.
+2. 채팅 UI에서 제공자를 선택하고 API 키를 연결한 뒤 모델·추론 수준을 선택해 실제 매뉴얼 질문으로 답변·출처·근거 부족 처리를 확인합니다. 등록 키를 사용하려면 환경변수나 `.env`에 `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY` 중 쓸 제공자의 키를 설정할 수 있습니다. 실제 유료 AI API 호출부터 사용료가 발생합니다.
 3. 한국어 질문과 영어·중국어 원문으로 검색 정확도, 추가 검색 효과, 응답 시간과 사용량을 평가한 뒤 JSON 한도를 조정합니다.
 4. 실제 문서에서 파라미터·오류 코드 검색과 후속 질문의 맥락 유지가 적절한지 확인합니다.
 # RAG_forAXBIS

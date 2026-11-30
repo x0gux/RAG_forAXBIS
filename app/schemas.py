@@ -12,6 +12,14 @@ class ApiModel(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", hide_input_in_errors=True)
 
 
+def check_markdown_filename(value: str) -> str:
+    """경로 구분자를 제거하고 Markdown 확장자와 정상 파일명을 확인한다."""
+    name = PurePosixPath(value.replace("\\", "/")).name
+    if "\x00" in name or PurePosixPath(name).suffix.lower() != ".md":
+        raise ValueError("확장자가 .md인 Markdown 파일을 올려 주세요.")
+    return name
+
+
 class HealthResponse(ApiModel):
     """서버 생존 상태와 실행 환경을 담는다."""
 
@@ -32,10 +40,7 @@ class ManualCreateRequest(ApiModel):
     @classmethod
     def validate_markdown_filename(cls, value: str) -> str:
         """업로드 경로를 제거하고 Markdown 확장자와 정상 파일명을 확인한다."""
-        name = PurePosixPath(value.replace("\\", "/")).name
-        if "\x00" in name or PurePosixPath(name).suffix.lower() != ".md":
-            raise ValueError("확장자가 .md인 Markdown 파일을 올려 주세요.")
-        return name
+        return check_markdown_filename(value)
 
     @field_validator("markdown", mode="before")
     @classmethod
@@ -89,10 +94,51 @@ class ManualCreateResponse(ApiModel):
     metadata: ManualMetadata = Field(default_factory=ManualMetadata)
 
 
+class ManualSummary(ApiModel):
+    """등록되어 검색 대상에 포함된 매뉴얼의 목록 정보를 담는다."""
+
+    manual_id: UUID
+    title: str
+    source_filename: str
+    created_at: datetime
+
+
+class ManualListResponse(ApiModel):
+    """등록된 매뉴얼의 요약 목록을 담는다."""
+
+    manuals: list[ManualSummary]
+
+
+class ManualImportRequest(ApiModel):
+    """데이터 폴더에서 등록할 Markdown 파일 이름을 검증한다."""
+
+    filename: str = Field(min_length=1)
+
+    @field_validator("filename")
+    @classmethod
+    def validate_markdown_filename(cls, value: str) -> str:
+        """폴더 이동 경로를 제거하고 Markdown 확장자만 허용한다."""
+        return check_markdown_filename(value)
+
+
+class ManualSource(ApiModel):
+    """데이터 폴더의 Markdown 파일과 등록 여부를 담는다."""
+
+    filename: str
+    size_bytes: int = Field(ge=0)
+    registered: bool
+
+
+class ManualSourceListResponse(ApiModel):
+    """데이터 폴더의 Markdown 파일 목록을 담는다."""
+
+    sources: list[ManualSource]
+
+
 class LLMProviderCredentials(ApiModel):
     """선택한 AI 제공자와 현재 요청에서만 사용할 API 키를 검증한다."""
 
-    provider: Literal["openai", "anthropic"]
+    provider: Literal["openai", "anthropic", "gemini", "nvidia"]
     api_key: SecretStr | None = Field(default=None, repr=False)
 
     @field_validator("api_key")
@@ -142,7 +188,42 @@ class AnthropicSelection(LLMProviderCredentials):
         return self
 
 
-LLMSelection = Annotated[OpenAISelection | AnthropicSelection, Field(discriminator="provider")]
+class GeminiSelection(LLMProviderCredentials):
+    """Gemini 모델 선택을 검증한다. 추론 수준 옵션은 제공자 API가 선택지를 주지 않는다."""
+
+    provider: Literal["gemini"] = "gemini"
+    model: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_model_options(self, info: ValidationInfo) -> "GeminiSelection":
+        """조회한 모델 목록이 주어지면 모델 접근 권한을 확인한다."""
+        if info.context and "models" in info.context:
+            models = {option.id: option for option in info.context["models"]}
+            if self.model not in models:
+                raise ValueError("선택한 Gemini 모델을 사용할 수 없습니다. 모델 목록을 새로 조회해 주세요.")
+        return self
+
+
+class NvidiaSelection(LLMProviderCredentials):
+    """NVIDIA NIM 모델 선택을 검증한다. 추론 수준 옵션은 제공자 API가 선택지를 주지 않는다."""
+
+    provider: Literal["nvidia"] = "nvidia"
+    model: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_model_options(self, info: ValidationInfo) -> "NvidiaSelection":
+        """조회한 모델 목록이 주어지면 모델 접근 권한을 확인한다."""
+        if info.context and "models" in info.context:
+            models = {option.id: option for option in info.context["models"]}
+            if self.model not in models:
+                raise ValueError("선택한 NVIDIA 모델을 사용할 수 없습니다. 모델 목록을 새로 조회해 주세요.")
+        return self
+
+
+LLMSelection = Annotated[
+    OpenAISelection | AnthropicSelection | GeminiSelection | NvidiaSelection,
+    Field(discriminator="provider"),
+]
 
 
 class OpenAIModelOption(ApiModel):
@@ -163,17 +244,38 @@ class AnthropicModelOption(ApiModel):
     efforts: list[Literal["low", "medium", "high", "xhigh", "max"]]
 
 
+class GeminiModelOption(ApiModel):
+    """사용 가능한 Gemini 모델을 담는다. 제공자가 추론 수준 선택지를 주지 않는다."""
+
+    provider: Literal["gemini"] = "gemini"
+    id: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    efforts: list[Literal["low", "medium", "high", "xhigh", "max"]] = Field(default_factory=list)
+
+
+class NvidiaModelOption(ApiModel):
+    """사용 가능한 NVIDIA NIM 모델을 담는다. 제공자가 추론 수준 선택지를 주지 않는다."""
+
+    provider: Literal["nvidia"] = "nvidia"
+    id: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    efforts: list[Literal["low", "medium", "high", "xhigh", "max"]] = Field(default_factory=list)
+
+
 class LLMModelsResponse(ApiModel):
     """선택한 제공자의 모델 목록을 인증 정보 없이 반환한다."""
 
-    provider: Literal["openai", "anthropic"]
-    models: list[Annotated[OpenAIModelOption | AnthropicModelOption, Field(discriminator="provider")]]
+    provider: Literal["openai", "anthropic", "gemini", "nvidia"]
+    models: list[Annotated[
+        OpenAIModelOption | AnthropicModelOption | GeminiModelOption | NvidiaModelOption,
+        Field(discriminator="provider"),
+    ]]
 
 
 class LLMProviderOption(ApiModel):
     """UI에 표시할 제공자 이름과 서버에 등록된 키의 유무를 담는다."""
 
-    provider: Literal["openai", "anthropic"]
+    provider: Literal["openai", "anthropic", "gemini", "nvidia"]
     label: str = Field(min_length=1)
     configured: bool
 
@@ -182,7 +284,7 @@ class LLMProvidersResponse(ApiModel):
     """제공자 목록·등록 키의 초기 선택과 UI에서 복구할 수 있는 설정 오류를 담는다."""
 
     providers: list[LLMProviderOption]
-    default_provider: Literal["openai", "anthropic"] | None
+    default_provider: Literal["openai", "anthropic", "gemini", "nvidia"] | None
     configuration_error: str | None = None
 
 

@@ -6,12 +6,18 @@ from pydantic import Field, TypeAdapter, ValidationError
 
 from app.core.config import Settings, settings
 from app.schemas import (
-    LLMModelsResponse, LLMProviderCredentials, LLMProviderOption, LLMProvidersResponse,
-    LLMRequest, LLMResponse, LLMSelection, OpenAISelection,
+    GeminiSelection, LLMModelsResponse, LLMProviderCredentials, LLMProviderOption,
+    LLMProvidersResponse, LLMRequest, LLMResponse, LLMSelection, NvidiaSelection, OpenAISelection,
 )
 from app.services import LLMConfigurationError, LLMInputError, LLMServiceError
 from app.services.anthropic_provider import (
     count_anthropic_input_tokens, generate_anthropic_text, list_anthropic_models,
+)
+from app.services.gemini_provider import (
+    count_gemini_input_tokens, generate_gemini_text, list_gemini_models,
+)
+from app.services.nvidia_provider import (
+    count_nvidia_input_tokens, generate_nvidia_text, list_nvidia_models,
 )
 from app.services.openai_provider import (
     count_openai_input_tokens, generate_openai_text, list_openai_models,
@@ -35,6 +41,8 @@ def get_providers(*, config: Settings = settings) -> LLMProvidersResponse:
         providers=[
             LLMProviderOption(provider="openai", label="OpenAI", configured="openai" in keys),
             LLMProviderOption(provider="anthropic", label="Claude", configured="anthropic" in keys),
+            LLMProviderOption(provider="gemini", label="Gemini", configured="gemini" in keys),
+            LLMProviderOption(provider="nvidia", label="NVIDIA", configured="nvidia" in keys),
         ],
         default_provider=next(iter(keys), None),
         configuration_error=configuration_error,
@@ -65,8 +73,12 @@ def list_models(
     credentials = resolve_credentials(credentials, config=config)
     if credentials.provider == "openai":
         models = list_openai_models(credentials.api_key, config=config)
-    else:
+    elif credentials.provider == "anthropic":
         models = list_anthropic_models(credentials.api_key, config=config)
+    elif credentials.provider == "gemini":
+        models = list_gemini_models(credentials.api_key, config=config)
+    else:
+        models = list_nvidia_models(credentials.api_key, config=config)
     return LLMModelsResponse(provider=credentials.provider, models=models)
 
 
@@ -106,6 +118,10 @@ def generate_text(
         selection = resolve_selection(None, config=config)
     if isinstance(selection, OpenAISelection):
         response = generate_openai_text(request, selection, config=config)
+    elif isinstance(selection, GeminiSelection):
+        response = generate_gemini_text(request, selection, config=config)
+    elif isinstance(selection, NvidiaSelection):
+        response = generate_nvidia_text(request, selection, config=config)
     else:
         response = generate_anthropic_text(request, selection, config=config)
     try:
@@ -123,6 +139,10 @@ def count_input_tokens(
         selection = resolve_selection(None, config=config)
     if isinstance(selection, OpenAISelection):
         count = count_openai_input_tokens(request, selection, config=config)
+    elif isinstance(selection, GeminiSelection):
+        count = count_gemini_input_tokens(request, selection, config=config)
+    elif isinstance(selection, NvidiaSelection):
+        count = count_nvidia_input_tokens(request, selection, config=config)
     else:
         count = count_anthropic_input_tokens(request, selection, config=config)
     try:

@@ -16,7 +16,7 @@ from pydantic_settings import (
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SECRET_FIELDS = frozenset({
     "database_password", "postgres_admin_password", "qdrant_api_key", "llm_api_key",
-    "openai_api_key", "anthropic_api_key",
+    "openai_api_key", "anthropic_api_key", "gemini_api_key", "nvidia_api_key",
 })
 
 
@@ -123,9 +123,8 @@ class Settings(BaseSettings):
 
     openai_api_base_url: HttpUrl
     anthropic_api_base_url: HttpUrl
-    openai_models: dict[
-        str, list[Literal["none", "minimal", "low", "medium", "high", "xhigh", "max"]]
-    ] = Field(min_length=1)
+    gemini_api_base_url: HttpUrl
+    nvidia_api_base_url: HttpUrl
     llm_timeout: float = Field(gt=0)
 
     http_timeout: float = Field(gt=0)
@@ -139,6 +138,8 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    nvidia_api_key: SecretStr | None = None
 
     @classmethod
     def settings_customise_sources(
@@ -162,6 +163,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "server_url", "qdrant_url", "openai_api_base_url", "anthropic_api_base_url",
+        "gemini_api_base_url", "nvidia_api_base_url",
         "runtime_rootfs_url", "runtime_rootfs_checksum_url", "runtime_docker_repository_url",
     )
     @classmethod
@@ -227,9 +229,12 @@ class Settings(BaseSettings):
 
     @property
     def llm_api_keys(self) -> dict[str, SecretStr]:
-        """전용 키를 우선하고 기존 공통 키의 접두어로 제공자를 판별한다."""
+        """전용 키를 우선하고 기존 공통 키의 접두어로 OpenAI·Claude를 판별한다."""
         keys = {}
-        for provider, key in (("openai", self.openai_api_key), ("anthropic", self.anthropic_api_key)):
+        for provider, key in (
+            ("openai", self.openai_api_key), ("anthropic", self.anthropic_api_key),
+            ("gemini", self.gemini_api_key), ("nvidia", self.nvidia_api_key),
+        ):
             if key is not None and key.get_secret_value().strip():
                 keys[provider] = key
         if self.llm_api_key is not None and self.llm_api_key.get_secret_value().strip():

@@ -214,27 +214,27 @@ class JsonConfigurationTests(unittest.TestCase):
                     self.settings_type()
                 self.assertNotIn("do-not-show-this-value", str(raised.exception))
 
-    def test_provider_addresses_and_model_catalog_are_required(self) -> None:
-        """제공자 주소와 OpenAI 호환 목록을 JSON에서 필수로 읽고 잘못된 값을 거부한다."""
-        for field in ("openai_api_base_url", "anthropic_api_base_url", "openai_models"):
+    def test_provider_addresses_are_required_and_validated(self) -> None:
+        """제공자 주소를 JSON에서 필수로 읽고 잘못된 값을 거부한다."""
+        for field in (
+            "openai_api_base_url", "anthropic_api_base_url",
+            "gemini_api_base_url", "nvidia_api_base_url",
+        ):
             with self.subTest(field=field):
                 values = {key: value for key, value in self.values.items() if key != field}
                 self.json_path.write_text(json.dumps(values), encoding="utf-8")
                 with self.assertRaises(ValidationError):
                     self.settings_type()
         self.json_path.write_text(json.dumps(self.values), encoding="utf-8")
-        for field in ("openai_api_base_url", "anthropic_api_base_url"):
+        for field in (
+            "openai_api_base_url", "anthropic_api_base_url",
+            "gemini_api_base_url", "nvidia_api_base_url",
+        ):
             for address in ("not-a-url", "https://user:private-key@api.invalid", "https://api.invalid?key=private-key"):
                 with self.subTest(field=field, address=address):
                     with self.assertRaises(ValidationError) as raised:
                         self.settings_type(**{field: address})
                     self.assertNotIn("private-key", str(raised.exception))
-        for models in ({}, {"offline-model": ["unsupported-effort"]}):
-            with self.subTest(models=models):
-                values = {**self.values, "openai_models": models}
-                self.json_path.write_text(json.dumps(values), encoding="utf-8")
-                with self.assertRaises(ValidationError):
-                    self.settings_type()
 
     def test_legacy_key_detects_provider_without_changing_json(self) -> None:
         """기존 공통 키의 접두어로 제공자를 판별하고 선택 설정은 요구하지 않는다."""

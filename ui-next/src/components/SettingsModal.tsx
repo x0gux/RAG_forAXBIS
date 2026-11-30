@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { CheckCircle, FileText, Loader2, Upload } from "lucide-react"
 import type { UseLlmConnectionResult } from "@/hooks/useLlmConnection"
+import type { Provider } from "@/types"
 
 interface SettingsModalProps {
   isOpen: boolean
@@ -18,6 +19,8 @@ interface SettingsModalProps {
 const KEY_PLACEHOLDERS: Record<string, string> = {
   openai: "sk-...",
   anthropic: "sk-ant-...",
+  gemini: "AIza...",
+  nvidia: "nvapi-...",
 }
 
 /**
@@ -117,9 +120,7 @@ export default function SettingsModal({
                 </label>
                 <select
                   value={llm.provider ?? ""}
-                  onChange={(e) =>
-                    llm.selectProvider(e.target.value as "openai" | "anthropic")
-                  }
+                  onChange={(e) => llm.selectProvider(e.target.value as Provider)}
                   className="w-full border border-[#2e2e2e] rounded-xl px-3 py-2.5 text-sm text-white bg-[#121212] focus:ring-2 focus:ring-white/20 focus:border-white/40 outline-none transition-all appearance-none cursor-pointer"
                 >
                   {llm.providers.length === 0 && <option value="">제공자 없음</option>}

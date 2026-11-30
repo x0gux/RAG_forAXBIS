@@ -85,11 +85,8 @@
   "conversation_rewrite_max_tokens": 256,
   "openai_api_base_url": "https://api.openai.com/v1",
   "anthropic_api_base_url": "https://api.anthropic.com",
-  "openai_models": {
-    "gpt-6.2-sol": ["low", "medium", "high", "xhigh", "max"],
-    "gpt-6.2-astra": ["low", "medium", "high", "xhigh", "max"],
-    "gpt-6.1-sol": ["low", "medium", "high", "xhigh", "max"]
-  },
+  "gemini_api_base_url": "https://generativelanguage.googleapis.com/v1beta",
+  "nvidia_api_base_url": "https://integrate.api.nvidia.com/v1",
   "llm_timeout": 60,
   "http_timeout": 300,
   "http_connect_timeout": 3,

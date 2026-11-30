@@ -54,7 +54,7 @@ export interface Group {
 
 // ===== LLM 제공자·모델 계약 =====
 
-export type Provider = "openai" | "anthropic"
+export type Provider = "openai" | "anthropic" | "gemini" | "nvidia"
 
 /** 제공자 한 줄 (GET /llm/providers) */
 export interface LLMProviderOption {
@@ -85,7 +85,15 @@ export interface AnthropicModelOption {
   efforts: string[]
 }
 
-export type LLMModelOption = OpenAIModelOption | AnthropicModelOption
+/** Gemini·NVIDIA는 제공자가 추론 수준 선택지를 주지 않아 efforts가 비어 있다 */
+export interface SimpleModelOption {
+  provider: "gemini" | "nvidia"
+  id: string
+  label: string
+  efforts: string[]
+}
+
+export type LLMModelOption = OpenAIModelOption | AnthropicModelOption | SimpleModelOption
 
 export interface LLMModelsResponse {
   provider: Provider
@@ -107,7 +115,14 @@ export interface AnthropicSelection {
   effort?: string
 }
 
-export type LLMSelection = OpenAISelection | AnthropicSelection
+/** Gemini·NVIDIA는 추론 수준 옵션이 없다 */
+export interface SimpleSelection {
+  provider: "gemini" | "nvidia"
+  model: string
+  api_key?: string
+}
+
+export type LLMSelection = OpenAISelection | AnthropicSelection | SimpleSelection
 
 /** POST /questions 응답 */
 export interface QuestionResponse {

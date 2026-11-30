@@ -9,7 +9,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { fetchLlmModels, fetchLlmProviders, getApiErrorMessage } from "@/services/api"
 import type {
-  AnthropicModelOption,
   LLMModelOption,
   LLMProviderOption,
   LLMSelection,
@@ -143,7 +142,7 @@ export function useLlmConnection(): UseLlmConnectionResult {
   const efforts = selectedModel
     ? selectedModel.provider === "openai"
       ? (selectedModel as OpenAIModelOption).reasoning_efforts
-      : (selectedModel as AnthropicModelOption).efforts
+      : selectedModel.efforts
     : []
 
   /** 현재 선택으로 질문 요청의 llm 필드를 구성한다 */
@@ -158,12 +157,16 @@ export function useLlmConnection(): UseLlmConnectionResult {
         reasoning_effort: effort ?? undefined,
       }
     }
-    return {
-      provider,
-      model: modelId,
-      api_key: apiKeyValue,
-      effort: effort ?? undefined,
+    if (provider === "anthropic") {
+      return {
+        provider,
+        model: modelId,
+        api_key: apiKeyValue,
+        effort: effort ?? undefined,
+      }
     }
+    // Gemini·NVIDIA는 추론 수준 선택지가 없다
+    return { provider, model: modelId, api_key: apiKeyValue }
   }, [state, provider, modelId, apiKey, effort])
 
   return {

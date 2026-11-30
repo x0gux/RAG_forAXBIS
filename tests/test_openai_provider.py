@@ -37,7 +37,6 @@ class OpenAIProviderTests(unittest.TestCase):
             _env_file=None,
             openai_api_base_url="https://api.invalid/v1",
             llm_timeout=15,
-            openai_models={"offline-test-model": ["low", "medium"], "plain-test-model": []},
         )
         self.selection = OpenAISelection(
             model="offline-test-model", api_key=self.key, reasoning_effort="medium",
@@ -165,18 +164,24 @@ class OpenAIProviderTests(unittest.TestCase):
         self.assertNotIn("reasoning", self.client.responses.create.call_args.kwargs)
         self.assertNotIn("reasoning", self.client.responses.input_tokens.count.call_args.kwargs)
 
-    def test_model_list_intersects_available_and_supported_models(self) -> None:
-        """사용 가능한 모델 중 Responses와 옵션을 확인한 항목만 설정 순서대로 반환한다."""
+    def test_model_list_keeps_only_chat_models_from_the_api(self) -> None:
+        """API가 반환한 모델 중 채팅에 쓰일 이름만 표준 추론 수준 선택지로 반환한다."""
         self.client.models.list.return_value = [
-            SimpleNamespace(id="embedding-test-model"),
-            SimpleNamespace(id="plain-test-model"),
-            SimpleNamespace(id="offline-test-model"),
+            SimpleNamespace(id="text-embedding-3-small"),
+            SimpleNamespace(id="dall-e-3"),
+            SimpleNamespace(id="tts-1"),
+            SimpleNamespace(id="whisper-1"),
+            SimpleNamespace(id="gpt-4o-mini"),
+            SimpleNamespace(id="o3-mini"),
+            SimpleNamespace(id="chatgpt-4o-latest"),
         ]
         with patch("app.services.openai_provider.OpenAI", return_value=self.client) as sdk:
             models = list_openai_models(self.key, config=self.config)
-        self.assertEqual([model.id for model in models], ["offline-test-model", "plain-test-model"])
-        self.assertEqual(models[0].reasoning_efforts, ["low", "medium"])
-        self.assertEqual(models[1].reasoning_efforts, [])
+        self.assertEqual(
+            [model.id for model in models], ["gpt-4o-mini", "o3-mini", "chatgpt-4o-latest"],
+        )
+        for model in models:
+            self.assertEqual(model.reasoning_efforts, ["minimal", "low", "medium", "high"])
         sdk.assert_called_once_with(
             api_key=self.key.get_secret_value(), base_url=str(self.config.openai_api_base_url),
             timeout=15, max_retries=0,
