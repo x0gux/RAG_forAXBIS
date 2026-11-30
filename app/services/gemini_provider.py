@@ -114,7 +114,13 @@ def generate_gemini_text(
     )
     blocked = result.get("promptFeedback", {}).get("blockReason")
     candidates = result.get("candidates", [])
-    if blocked or not candidates or candidates[0].get("finishReason") not in (None, "STOP"):
+    finish_reason = candidates[0].get("finishReason") if candidates else None
+    if blocked or not candidates or finish_reason not in (None, "STOP"):
+        if finish_reason == "MAX_TOKENS":
+            raise LLMServiceError(
+                "Gemini 답변이 출력 토큰 한도에 막혀 완성되지 않았습니다. "
+                "JSON의 출력 토큰 한도(rag_max_output_tokens)를 늘려 주세요."
+            )
         raise LLMServiceError("Gemini 답변 생성이 완료되지 않았습니다.")
     text = "".join(
         part.get("text", "") for part in candidates[0].get("content", {}).get("parts", [])
@@ -134,8 +140,16 @@ def count_gemini_input_tokens(
 ) -> int:
     """생성과 같은 입력의 토큰 수를 Gemini countTokens API로 계산한다."""
     base = str(config.gemini_api_base_url).rstrip("/")
-    body = _contents(request)
-    body["generationConfig"] = {"maxOutputTokens": request.max_output_tokens}
+    # countTokens는 생성 요청의 최상위 필드를 받지 않으므로 생성 본문을 요청 객체로 감싸 전달한다.
+    # 입력 토큰 수는 출력 설정과 무관하므로 generationConfig는 생략한다.
+    contents_request = _contents(request)
+    body = {"generateContentRequest": {
+        "model": f"models/{selection.model}",
+        "contents": contents_request["contents"],
+        **({
+            "systemInstruction": contents_request["systemInstruction"]
+        } if "systemInstruction" in contents_request else {}),
+    }}
     result = _request_json(
         "POST", f"{base}/models/{selection.model}:countTokens",
         selection.api_key, body, config=config,

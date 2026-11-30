@@ -150,8 +150,8 @@ class GeminiProviderTests(unittest.TestCase):
             ):
                 generate_gemini_text(self.request, self.selection, config=self.config)
 
-    def test_token_counting_uses_the_count_endpoint(self) -> None:
-        """생성과 같은 입력으로 countTokens 엔드포인트를 호출한다."""
+    def test_token_counting_wraps_the_generation_request(self) -> None:
+        """countTokens가 생성 본문을 요청 객체로 감싸 받도록 호출하고 출력 설정은 생략한다."""
         with patch(
             "app.services.gemini_provider.httpx.request",
             return_value=http_response({"totalTokens": 42}),
@@ -159,6 +159,25 @@ class GeminiProviderTests(unittest.TestCase):
             tokens = count_gemini_input_tokens(self.request, self.selection, config=self.config)
         self.assertEqual(tokens, 42)
         self.assertIn(":countTokens", call.call_args.args[1])
+        body = call.call_args.kwargs["json"]
+        self.assertEqual(body["generateContentRequest"]["model"], "models/gemini-test-flash")
+        self.assertEqual(body["generateContentRequest"]["contents"], [
+            {"role": "user", "parts": [{"text": "How is the port configured?"}]},
+        ])
+        self.assertIn("systemInstruction", body["generateContentRequest"])
+        self.assertNotIn("generationConfig", body)
+
+    def test_output_limit_truncation_names_the_setting(self) -> None:
+        """출력 한도로 잘린 답변은 한도 설정을 안내하는 오류로 전달한다."""
+        payload = {
+            "candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": "{"}]}}],
+        }
+        with (
+            patch("app.services.gemini_provider.httpx.request", return_value=http_response(payload)),
+            self.assertRaises(LLMServiceError) as raised,
+        ):
+            generate_gemini_text(self.request, self.selection, config=self.config)
+        self.assertIn("출력 토큰 한도", str(raised.exception))
 
     def test_errors_are_translated_without_exposing_secrets(self) -> None:
         """시간 초과·연결 실패·상태 오류를 키 노출 없이 안내로 바꾼다."""
