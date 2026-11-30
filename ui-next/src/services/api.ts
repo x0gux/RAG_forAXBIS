@@ -12,6 +12,8 @@ import type {
   LLMProvidersResponse,
   LLMSelection,
   ManualCreateResponse,
+  ManualListResponse,
+  ManualSourceListResponse,
   Provider,
   QuestionResponse,
 } from "@/types"
@@ -110,10 +112,35 @@ export const deleteConversation = async (sessionId: string): Promise<void> => {
 /**
  * Markdown 매뉴얼 등록 (POST /manuals, multipart 단일 .md 파일)
  * - 원문·JSONL·DB·벡터 색인 등록이 모두 끝나야 201을 반환한다
+ * - 같은 내용이 이미 등록되어 있으면 409로 거부되어 다시 색인되지 않는다
  */
 export const uploadManual = async (file: File): Promise<ManualCreateResponse> => {
   const formData = new FormData()
   formData.append("file", file)
   const { data } = await api.post<ManualCreateResponse>("/manuals", formData)
+  return data
+}
+
+/** 등록된 매뉴얼 목록 (GET /manuals/documents) — 이 목록은 이미 검색 대상이다 */
+export const fetchManuals = async (): Promise<ManualListResponse["manuals"]> => {
+  const { data } = await api.get<ManualListResponse>("/manuals/documents")
+  return data.manuals
+}
+
+/**
+ * 데이터 폴더의 Markdown 파일 목록 (GET /manuals/sources)
+ * - 이미 등록된 파일은 registered가 true이므로 다시 색인하지 않는다
+ */
+export const fetchManualSources = async (): Promise<ManualSourceListResponse["sources"]> => {
+  const { data } = await api.get<ManualSourceListResponse>("/manuals/sources")
+  return data.sources
+}
+
+/**
+ * 데이터 폴더의 Markdown 파일을 업로드 없이 등록 (POST /manuals/import)
+ * - 등록 절차는 업로드와 같고 중복 원문은 409로 거부된다
+ */
+export const importManualSource = async (filename: string): Promise<ManualCreateResponse> => {
+  const { data } = await api.post<ManualCreateResponse>("/manuals/import", { filename })
   return data
 }

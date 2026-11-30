@@ -1,12 +1,15 @@
 """실제 임시 파일과 모의 DB·모델로 Markdown 등록의 저장·실패 정리를 검증한다."""
 
+import hashlib
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
+from uuid import uuid4
 
 import psycopg
 from pydantic import ValidationError
@@ -21,7 +24,7 @@ with (
     }),
 ):
     from app.core.config import Settings
-    from app.schemas import ManualChunk, ManualCreateRequest, ManualMetadata
+    from app.schemas import ManualChunk, ManualCreateRequest, ManualCreateResponse, ManualMetadata
     from app.services import ManualConflictError, ManualInputError, ManualStorageError, SearchServiceError
     from app.services import manuals
 
@@ -307,6 +310,90 @@ class MarkdownRegistrationTests(unittest.TestCase):
         self.client.delete.assert_not_called()
         self.assertEqual(len(list(Path(self.directory.name).glob("*/source.md"))), 1)
         self.assertEqual(len(list(Path(self.directory.name).glob("*/chunks.jsonl"))), 1)
+
+
+class ManualListingTests(unittest.TestCase):
+    """등록 목록과 데이터 폴더 목록·등록이 내용 해시 기준으로 동작하는지 확인한다."""
+
+    def setUp(self) -> None:
+        """임시 데이터 폴더와 모의 DB·등록을 준비한다."""
+        self.directory = tempfile.TemporaryDirectory(prefix="llmrag-source-test-")
+        self.addCleanup(self.directory.cleanup)
+        self.config = Settings(
+            _env_file=None, database_password="test-database-key", qdrant_api_key=None,
+            document_markdown_directory=self.directory.name,
+        )
+        self.connection = MagicMock()
+        self.connection.__enter__.return_value = self.connection
+        self.connect = self.enterContext(
+            patch.object(manuals.psycopg, "connect", return_value=self.connection),
+        )
+        self.register = self.enterContext(patch.object(
+            manuals, "register_manual",
+            return_value=ManualCreateResponse(
+                manual_id=uuid4(), page_count=0, chunk_count=2,
+                source_path="registered/source.md", jsonl_path="registered/chunks.jsonl",
+                metadata=ManualMetadata(),
+            ),
+        ))
+
+    def test_document_list_returns_summaries_in_stored_order(self) -> None:
+        """등록 매뉴얼의 식별자·제목·원본 파일명을 저장 순서대로 매핑한다."""
+        rows = [
+            (uuid4(), "첫 매뉴얼", "first.md", datetime(2026, 1, 1, tzinfo=timezone.utc)),
+            (uuid4(), "둘째 매뉴얼", "second.md", datetime(2026, 1, 2, tzinfo=timezone.utc)),
+        ]
+        self.connection.execute.return_value.fetchall.return_value = rows
+        summaries = manuals.list_registered_manuals(config=self.config)
+        self.assertEqual([
+            (item.manual_id, item.title, item.source_filename, item.created_at) for item in summaries
+        ], rows)
+        self.assertIn("ORDER BY created_at DESC", self.connection.execute.call_args.args[0])
+
+    def test_source_list_marks_registered_by_content_hash(self) -> None:
+        """내용이 같으면 파일명과 무관하게 등록된 것으로 표시하고 .md만 나열한다."""
+        first = b"# First\n"
+        second = b"# Second\n"
+        (Path(self.directory.name) / "one.md").write_bytes(first)
+        (Path(self.directory.name) / "two.md").write_bytes(second)
+        (Path(self.directory.name) / "notes.txt").write_bytes(b"skip")
+        (Path(self.directory.name) / "nested").mkdir()
+        registered_hash = hashlib.sha256(first).hexdigest()
+        self.connection.execute.return_value.fetchall.return_value = [(registered_hash,)]
+        sources = manuals.list_markdown_sources(config=self.config)
+        self.assertEqual(
+            [(item.filename, item.registered) for item in sources],
+            [("one.md", True), ("two.md", False)],
+        )
+        query, params = self.connection.execute.call_args.args
+        self.assertIn("document_hash = ANY", query)
+        self.assertEqual(set(params[0]), {hashlib.sha256(first).hexdigest(), hashlib.sha256(second).hexdigest()})
+
+    def test_source_list_without_folder_returns_empty_without_db(self) -> None:
+        """데이터 폴더가 아직 없으면 조회 없이 빈 목록을 반환한다."""
+        self.config = self.config.model_copy(update={
+            "document_markdown_directory": str(Path(self.directory.name) / "missing"),
+        })
+        self.assertEqual(manuals.list_markdown_sources(config=self.config), [])
+        self.connect.assert_not_called()
+
+    def test_source_import_reads_the_folder_file_and_registers_it(self) -> None:
+        """폴더의 파일을 직접 읽어 제목을 파일명에서 만들고 등록 절차로 전달한다."""
+        (Path(self.directory.name) / "one.md").write_bytes("# First\n".encode("utf-8"))
+        response = manuals.import_markdown_source("one.md", config=self.config)
+        self.assertEqual(response.chunk_count, 2)
+        payload = self.register.call_args.args[0]
+        self.assertEqual((payload.title, payload.filename), ("one", "one.md"))
+        self.assertEqual(payload.markdown, "# First\n")
+
+    def test_source_import_rejects_missing_or_invalid_files(self) -> None:
+        """없는 파일과 빈 본문 파일을 등록 절차에 넘기지 않는다."""
+        with self.assertRaises(ManualInputError):
+            manuals.import_markdown_source("missing.md", config=self.config)
+        (Path(self.directory.name) / "empty.md").write_bytes("   \n".encode("utf-8"))
+        with self.assertRaises(ManualInputError):
+            manuals.import_markdown_source("empty.md", config=self.config)
+        self.register.assert_not_called()
 
 
 if __name__ == "__main__":

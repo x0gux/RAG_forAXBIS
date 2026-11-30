@@ -14,6 +14,9 @@ from app.schemas import (
     ErrorResponse,
     ManualCreateRequest,
     ManualCreateResponse,
+    ManualImportRequest,
+    ManualListResponse,
+    ManualSourceListResponse,
     LLMProviderCredentials,
     LLMProvidersResponse,
     LLMModelsResponse,
@@ -82,6 +85,56 @@ def create_manual(
         message = " / ".join(f"{error['loc'][0]}: {error['msg']}" for error in errors)
         raise ManualInputError(message) from None
     return manuals.register_manual(payload)
+
+
+@router.get(
+    "/manuals/documents",
+    tags=["manuals"],
+    response_model=ManualListResponse,
+    responses={503: {"model": ErrorResponse, "description": "매뉴얼 목록을 읽지 못했습니다."}},
+    summary="등록된 매뉴얼 목록",
+    description="검색 대상에 포함된 매뉴얼을 최근 등록 순으로 반환합니다.",
+)
+def get_manual_documents() -> ManualListResponse:
+    """등록된 매뉴얼의 제목·원본 파일명 목록을 조회 서비스에 전달한다."""
+    return ManualListResponse(manuals=manuals.list_registered_manuals())
+
+
+@router.get(
+    "/manuals/sources",
+    tags=["manuals"],
+    response_model=ManualSourceListResponse,
+    responses={503: {"model": ErrorResponse, "description": "데이터 폴더 파일의 등록 여부를 읽지 못했습니다."}},
+    summary="데이터 폴더 Markdown 목록",
+    description=(
+        "JSON의 `document_markdown_directory` 폴더의 .md 파일을 이름 순으로 반환하고, "
+        "내용 해시로 이미 등록된 파일을 표시합니다."
+    ),
+)
+def get_manual_sources() -> ManualSourceListResponse:
+    """데이터 폴더의 Markdown 파일과 등록 여부를 조회 서비스에 전달한다."""
+    return ManualSourceListResponse(sources=manuals.list_markdown_sources())
+
+
+@router.post(
+    "/manuals/import",
+    tags=["manuals"],
+    response_model=ManualCreateResponse,
+    status_code=201,
+    responses={
+        409: {"model": ErrorResponse, "description": "같은 Markdown 원문이 이미 등록되어 있습니다."},
+        422: {"description": "파일 이름이 올바르지 않거나 폴더에서 파일을 찾을 수 없습니다."},
+        503: {"model": ErrorResponse, "description": "파일·DB·벡터 색인을 저장하지 못했습니다."},
+    },
+    summary="데이터 폴더 Markdown 등록",
+    description=(
+        "`document_markdown_directory` 폴더의 파일 이름을 받아 같은 내용의 업로드와 "
+        "동일한 절차로 등록합니다. 이미 등록된 원문은 `409`로 거부되어 다시 색인되지 않습니다."
+    ),
+)
+def import_manual(payload: ManualImportRequest) -> ManualCreateResponse:
+    """검증한 파일 이름으로 데이터 폴더의 Markdown을 등록 서비스에 전달한다."""
+    return manuals.import_markdown_source(payload.filename)
 
 
 @router.post(

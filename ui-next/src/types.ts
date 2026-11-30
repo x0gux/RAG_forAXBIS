@@ -143,6 +143,29 @@ export interface ManualCreateResponse {
   metadata: ManualMetadata
 }
 
+/** 등록되어 검색 대상에 포함된 매뉴얼 (GET /manuals/documents) */
+export interface ManualSummary {
+  manual_id: string
+  title: string
+  source_filename: string
+  created_at: string
+}
+
+export interface ManualListResponse {
+  manuals: ManualSummary[]
+}
+
+/** 데이터 폴더의 Markdown 파일 (GET /manuals/sources) */
+export interface ManualSource {
+  filename: string
+  size_bytes: number
+  registered: boolean
+}
+
+export interface ManualSourceListResponse {
+  sources: ManualSource[]
+}
+
 /** 서버에 저장된 대화 한 턴 (GET /conversations/{id}) */
 export interface ConversationTurn {
   question: string

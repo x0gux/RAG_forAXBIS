@@ -8,13 +8,16 @@ import {
   createConversation,
   deleteConversation,
   fetchConversation,
+  fetchManualSources,
+  fetchManuals,
   getApiErrorMessage,
+  importManualSource,
   sendQuestion,
   uploadManual,
 } from "@/services/api"
 import { useLlmConnection } from "@/hooks/useLlmConnection"
 import { useSessionManagement } from "@/hooks/useSessionManagement"
-import type { ChatMessage } from "@/types"
+import type { ChatMessage, ManualSource, ManualSummary } from "@/types"
 
 /**
  * Home 페이지
@@ -46,7 +49,22 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [chatLoading, setChatLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [registeredManuals, setRegisteredManuals] = useState<string[]>([])
+  const [importing, setImporting] = useState<string | null>(null)
+  const [registeredManuals, setRegisteredManuals] = useState<ManualSummary[]>([])
+  const [manualSources, setManualSources] = useState<ManualSource[]>([])
+
+  /** 설정 모달을 열 때 등록 현황과 데이터 폴더 파일을 다시 읽는다 */
+  useEffect(() => {
+    if (!settingsOpen) return
+    fetchManuals().then(setRegisteredManuals).catch(() => setRegisteredManuals([]))
+    fetchManualSources().then(setManualSources).catch(() => setManualSources([]))
+  }, [settingsOpen])
+
+  /** 등록 결과 뒤에 목록을 새로 읽어 등록됨 표시를 맞춘다 */
+  const refreshManualData = () => {
+    fetchManuals().then(setRegisteredManuals).catch(() => { })
+    fetchManualSources().then(setManualSources).catch(() => { })
+  }
 
   /** 질문 전송: 세션에 묶인 서버 대화로 POST /questions 호출 */
   const handleAsk = async (question: string) => {
@@ -154,14 +172,26 @@ export default function Home() {
     setUploading(true)
     try {
       const res = await uploadManual(file)
-      setRegisteredManuals((prev) =>
-        prev.includes(file.name) ? prev : [...prev, file.name]
-      )
+      refreshManualData()
       alert(`등록 완료: ${res.chunk_count}개 청크 · ${res.page_count}페이지`)
     } catch (err) {
       alert(`등록 실패: ${getApiErrorMessage(err, "매뉴얼 등록에 실패했습니다.")}`)
     } finally {
       setUploading(false)
+    }
+  }
+
+  /** 데이터 폴더 파일 등록: 업로드 없이 서버에 있는 파일로 등록한다 */
+  const handleManualSourceImport = async (filename: string) => {
+    setImporting(filename)
+    try {
+      const res = await importManualSource(filename)
+      refreshManualData()
+      alert(`등록 완료: ${res.chunk_count}개 청크 · ${res.page_count}페이지`)
+    } catch (err) {
+      alert(`등록 실패: ${getApiErrorMessage(err, "매뉴얼 등록에 실패했습니다.")}`)
+    } finally {
+      setImporting(null)
     }
   }
 
@@ -219,8 +249,11 @@ export default function Home() {
         onClose={() => setSettingsOpen(false)}
         llm={llm}
         uploading={uploading}
+        importing={importing}
         registeredManuals={registeredManuals}
+        manualSources={manualSources}
         onManualUpload={handleManualUpload}
+        onManualSourceImport={handleManualSourceImport}
       />
     </div>
   )

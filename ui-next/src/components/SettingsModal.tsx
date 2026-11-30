@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { CheckCircle, FileText, Loader2, Upload } from "lucide-react"
 import type { UseLlmConnectionResult } from "@/hooks/useLlmConnection"
-import type { Provider } from "@/types"
+import type { ManualSource, ManualSummary, Provider } from "@/types"
 
 interface SettingsModalProps {
   isOpen: boolean
@@ -11,9 +11,14 @@ interface SettingsModalProps {
   /** A 서버 LLM 연결 상태와 동작 (useLlmConnection) */
   llm: UseLlmConnectionResult
   uploading: boolean
-  /** 이 세션에서 등록에 성공한 매뉴얼 파일명 */
-  registeredManuals: string[]
+  /** 현재 등록 중인 데이터 폴더 파일 이름 */
+  importing: string | null
+  /** 등록되어 검색 대상에 포함된 매뉴얼 목록 (서버 조회) */
+  registeredManuals: ManualSummary[]
+  /** 데이터 폴더의 Markdown 파일 목록과 등록 여부 (서버 조회) */
+  manualSources: ManualSource[]
   onManualUpload: (file: File) => void
+  onManualSourceImport: (filename: string) => void
 }
 
 const KEY_PLACEHOLDERS: Record<string, string> = {
@@ -33,8 +38,11 @@ export default function SettingsModal({
   onClose,
   llm,
   uploading,
+  importing,
   registeredManuals,
+  manualSources,
   onManualUpload,
+  onManualSourceImport,
 }: SettingsModalProps) {
   const [tab, setTab] = useState<"general" | "data">("general")
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -229,6 +237,55 @@ export default function SettingsModal({
           {/* ===== 매뉴얼 등록 탭 ===== */}
           {tab === "data" && (
             <div className="px-6 py-5 space-y-6 max-h-[60vh] overflow-y-auto">
+              {/* 데이터 폴더 파일 */}
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-[#ababab] tracking-wide">
+                  데이터 폴더 파일 <span className="text-[#666]">· 클릭하여 등록</span>
+                </label>
+                <div className="border border-[#2e2e2e] rounded-xl bg-[#121212] divide-y divide-[#2e2e2e] overflow-hidden">
+                  {manualSources.length === 0 && (
+                    <p className="px-3 py-3 text-xs text-[#555]">
+                      데이터 폴더에 Markdown 파일이 없습니다
+                    </p>
+                  )}
+                  {manualSources.map((source) => (
+                    <button
+                      key={source.filename}
+                      onClick={() => {
+                        if (!source.registered && importing === null && !uploading) {
+                          onManualSourceImport(source.filename)
+                        }
+                      }}
+                      disabled={source.registered || importing !== null || uploading}
+                      className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/5 transition-colors disabled:cursor-default text-left"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileText className="w-3.5 h-3.5 text-[#666] shrink-0" />
+                        <span className="text-sm text-[#ababab] truncate">{source.filename}</span>
+                      </div>
+                      {source.registered ? (
+                        <span className="flex items-center gap-1 text-xs text-[#555] ml-2 shrink-0">
+                          <CheckCircle className="w-3.5 h-3.5 text-green-500" />
+                          등록됨
+                        </span>
+                      ) : (
+                        <span className="text-xs text-[#555] ml-2 shrink-0 flex items-center gap-1">
+                          {importing === source.filename ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="w-3.5 h-3.5" />
+                          )}
+                          {(source.size_bytes / 1024).toFixed(1)} KB
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-[#666]">
+                  이미 등록된 파일은 다시 색인되지 않습니다. 등록에는 AI API 키가 필요하지 않습니다.
+                </p>
+              </div>
+
               {/* Markdown 업로드 */}
               <div className="space-y-2">
                 <label className="text-xs font-medium text-[#ababab] tracking-wide">
@@ -263,29 +320,34 @@ export default function SettingsModal({
                   )}
                 </button>
                 <p className="text-xs text-[#666]">
-                  등록에는 AI API 키가 필요하지 않습니다. 파일명이 문서명으로 사용되고
-                  제조사·모델·버전은 원문에서 자동 추출됩니다.
+                  파일명이 문서명으로 사용되고 제조사·모델·버전은 원문에서 자동 추출됩니다.
                 </p>
               </div>
 
-              {/* 등록된 매뉴얼 */}
+              {/* 등록된 매뉴얼 — 이미 검색 대상 */}
               <div className="space-y-2">
                 <label className="text-xs font-medium text-[#ababab] tracking-wide">
-                  이 세션에서 등록한 매뉴얼
+                  등록된 매뉴얼 <span className="text-[#666]">· {registeredManuals.length}개 검색 대상</span>
                 </label>
                 <div className="border border-[#2e2e2e] rounded-xl bg-[#121212] divide-y divide-[#2e2e2e] overflow-hidden">
                   {registeredManuals.length === 0 && (
                     <p className="px-3 py-3 text-xs text-[#555]">
-                      아직 등록한 매뉴얼이 없습니다
+                      아직 등록된 매뉴얼이 없습니다
                     </p>
                   )}
-                  {registeredManuals.map((name) => (
-                    <div key={name} className="flex items-center gap-2 px-3 py-2.5">
+                  {registeredManuals.map((manual) => (
+                    <div key={manual.manual_id} className="flex items-center gap-2 px-3 py-2.5">
                       <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />
-                      <span className="text-sm text-[#ababab] truncate">{name}</span>
+                      <div className="min-w-0">
+                        <p className="text-sm text-[#ababab] truncate">{manual.title}</p>
+                        <p className="text-[10px] text-[#555] truncate">{manual.source_filename}</p>
+                      </div>
                     </div>
                   ))}
                 </div>
+                <p className="text-xs text-[#666]">
+                  이 목록의 매뉴얼은 이미 색인되어 있어 다시 임베딩하지 않습니다.
+                </p>
               </div>
             </div>
           )}

@@ -1,4 +1,4 @@
-"""Markdown 원본과 JSONL을 보관하고 PostgreSQL·Qdrant에 검색 문서를 등록한다."""
+"""Markdown 원본과 JSONL을 보관하고 PostgreSQL·Qdrant에 검색 문서를 등록·조회한다."""
 
 import hashlib
 from pathlib import Path
@@ -11,12 +11,77 @@ from qdrant_client import QdrantClient, models
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from app.core.config import Settings, settings
-from app.schemas import ManualCreateRequest, ManualCreateResponse
-from app.services import ManualConflictError, ManualStorageError
+from app.schemas import (
+    ManualCreateRequest, ManualCreateResponse, ManualSource, ManualSummary,
+)
+from app.services import ManualConflictError, ManualInputError, ManualStorageError
 from app.services.indexing import ensure_index, index_key
 from app.services.manual_metadata import extract_manual_metadata
 from app.services.markdown import split_markdown
 from app.services.search_models import search_models
+
+
+def list_registered_manuals(*, config: Settings = settings) -> list[ManualSummary]:
+    """등록되어 검색 대상에 포함된 매뉴얼을 최근 등록 순으로 조회한다."""
+    if config.database_password is None:
+        raise ManualStorageError("매뉴얼 저장에 필요한 DATABASE_PASSWORD를 .env에 설정해 주세요.")
+    try:
+        with psycopg.connect(
+            config.database_url.get_secret_value(), connect_timeout=config.database_connect_timeout,
+        ) as connection:
+            rows = connection.execute(
+                """SELECT manual_id, title, source_filename, created_at
+                   FROM manual_documents ORDER BY created_at DESC""",
+            ).fetchall()
+    except psycopg.Error:
+        raise ManualStorageError(
+            "매뉴얼 목록을 읽지 못했습니다. PostgreSQL 연결과 테이블을 확인해 주세요."
+        ) from None
+    return [ManualSummary(
+        manual_id=manual_id, title=title, source_filename=filename, created_at=created_at,
+    ) for manual_id, title, filename, created_at in rows]
+
+
+def list_markdown_sources(*, config: Settings = settings) -> list[ManualSource]:
+    """변환된 Markdown 폴더의 파일을 이름 순으로 조회하고 등록 여부를 표시한다."""
+    directory = Path(config.document_markdown_directory)
+    if not directory.is_dir():
+        return []
+    files = sorted(path for path in directory.iterdir() if path.is_file() and path.suffix.lower() == ".md")
+    # 내용 해시로 등록 여부를 판단하므로 파일명이 달라도 같은 원문은 등록된 것으로 표시된다.
+    hashes = [hashlib.sha256(path.read_bytes()).hexdigest() for path in files]
+    registered = {}
+    if hashes and config.database_password is not None:
+        try:
+            with psycopg.connect(
+                config.database_url.get_secret_value(), connect_timeout=config.database_connect_timeout,
+            ) as connection:
+                rows = connection.execute(
+                    "SELECT document_hash FROM manual_documents WHERE document_hash = ANY(%s)",
+                    (hashes,),
+                ).fetchall()
+        except psycopg.Error:
+            raise ManualStorageError(
+                "데이터 폴더 파일의 등록 여부를 읽지 못했습니다. PostgreSQL 연결을 확인해 주세요."
+            ) from None
+        registered = {row[0] for row in rows}
+    return [ManualSource(
+        filename=path.name, size_bytes=path.stat().st_size, registered=document_hash in registered,
+    ) for path, document_hash in zip(files, hashes, strict=True)]
+
+
+def import_markdown_source(filename: str, *, config: Settings = settings) -> ManualCreateResponse:
+    """데이터 폴더의 Markdown 파일을 다시 업로드하지 않고 등록 절차로 처리한다."""
+    path = Path(config.document_markdown_directory) / filename
+    if not path.is_file():
+        raise ManualInputError("데이터 폴더에서 해당 파일을 찾을 수 없습니다. 목록을 새로고침해 주세요.")
+    try:
+        payload = ManualCreateRequest(
+            title=Path(filename).stem, filename=filename, markdown=path.read_bytes(),
+        )
+    except ValueError as exc:
+        raise ManualInputError(str(exc.errors()[0]["msg"])) from None
+    return register_manual(payload, config=config)
 
 
 def register_manual(
