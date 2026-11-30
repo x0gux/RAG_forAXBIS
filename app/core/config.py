@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     api_prefix: str
     docs_path: str
     health_path: str
+    ui_export_directory: str = Field(min_length=1)
 
     runtime_distribution: str = Field(min_length=1)
     runtime_install_directory: str = Field(min_length=1)
@@ -204,7 +205,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "python_executable", "embedding_model", "reranker_model", "models_directory",
-        "manuals_directory",
+        "manuals_directory", "ui_export_directory",
         "document_source_directory", "document_markdown_directory", "document_jsonl_directory",
         "document_exports_manifest", "office_powershell_executable",
         "document_ocr_detection_model", "document_ocr_classification_model", "document_ocr_recognition_model",

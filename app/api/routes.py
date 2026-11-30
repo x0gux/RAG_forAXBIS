@@ -17,8 +17,12 @@ from app.schemas import (
     LLMProviderCredentials,
     LLMProvidersResponse,
     LLMModelsResponse,
+    ConversationCreateResponse,
+    ConversationDetailResponse,
+    ConversationListResponse,
+    EquipmentCatalogResponse,
 )
-from app.services import conversations, llm, manuals
+from app.services import conversations, equipment, llm, manuals
 from app.services import ManualInputError
 
 router = APIRouter(prefix=settings.api_prefix)
@@ -105,10 +109,89 @@ def create_question(
     """질문별 AI 선택을 검증하고 대화 문맥으로 답한 성공 세션만 쿠키로 이어 준다."""
     selection = llm.resolve_selection(payload.llm)
     payload = payload.model_copy(update={"llm": selection})
-    result, resolved_session_id = conversations.answer_in_conversation(payload, session_id)
+    # 본문에 세션 식별자가 있으면 UI가 선택한 대화를 이어가고, 없으면 쿠키 세션을 따른다.
+    requested_session = payload.session_id if payload.session_id is not None else session_id
+    result, resolved_session_id = conversations.answer_in_conversation(payload, requested_session)
     response.set_cookie(
         key="llmrag_session", value=str(resolved_session_id),
         max_age=settings.conversation_ttl_seconds, path=f"{settings.api_prefix}/questions",
         secure=request.url.scheme == "https", httponly=True, samesite="lax",
     )
     return result
+
+
+@router.post(
+    "/conversations",
+    tags=["conversations"],
+    response_model=ConversationCreateResponse,
+    status_code=201,
+    responses={503: {"model": ErrorResponse, "description": "대화 저장소를 사용할 수 없습니다."}},
+    summary="빈 대화 세션 생성",
+    description=(
+        "쿠키 세션과 무관한 새 대화를 시작할 식별자를 발급합니다. "
+        "빈 세션은 답변이 저장될 때까지 목록에 나타나지 않습니다."
+    ),
+)
+def create_conversation() -> ConversationCreateResponse:
+    """빈 세션 생성을 저장 서비스에 전달하고 발급한 식별자를 반환한다."""
+    return ConversationCreateResponse(session_id=conversations.create_conversation())
+
+
+@router.get(
+    "/conversations",
+    tags=["conversations"],
+    response_model=ConversationListResponse,
+    responses={503: {"model": ErrorResponse, "description": "대화 저장소를 사용할 수 없습니다."}},
+    summary="보관 중인 대화 세션 목록",
+    description="보관 기간이 남은 세션을 최근 갱신 순으로 요약해 반환합니다. 제목은 각 세션의 첫 질문입니다.",
+)
+def get_conversations() -> ConversationListResponse:
+    """대화 세션의 요약 목록을 최근 갱신 순으로 조회 서비스에 전달한다."""
+    return ConversationListResponse(conversations=conversations.list_conversations())
+
+
+@router.get(
+    "/conversations/{session_id}",
+    tags=["conversations"],
+    response_model=ConversationDetailResponse,
+    responses={
+        404: {"model": ErrorResponse, "description": "세션이 없거나 보관 기간이 지났습니다."},
+        503: {"model": ErrorResponse, "description": "대화 저장소를 사용할 수 없습니다."},
+    },
+    summary="대화 세션 이력 조회",
+)
+def get_conversation(session_id: UUID) -> ConversationDetailResponse:
+    """한 세션의 원질문·독립 질문·답변 이력을 저장 순서대로 반환한다."""
+    return conversations.read_conversation(session_id)
+
+
+@router.delete(
+    "/conversations/{session_id}",
+    tags=["conversations"],
+    status_code=204,
+    responses={
+        404: {"model": ErrorResponse, "description": "세션이 없거나 보관 기간이 지났습니다."},
+        503: {"model": ErrorResponse, "description": "대화 저장소를 사용할 수 없습니다."},
+    },
+    summary="대화 세션 삭제",
+)
+def delete_conversation(session_id: UUID) -> Response:
+    """세션 이력을 삭제하고 남은 내용이 없음을 204 응답으로 알린다."""
+    conversations.delete_conversation(session_id)
+    return Response(status_code=204)
+
+
+@router.get(
+    "/equipment",
+    tags=["equipment"],
+    response_model=EquipmentCatalogResponse,
+    responses={503: {"model": ErrorResponse, "description": "색인 상태나 벡터 저장소를 사용할 수 없습니다."}},
+    summary="등록 장비 카탈로그 조회",
+    description=(
+        "게시된 검색 색인의 메타데이터에서 확인한 제조사·로봇 모델 목록을 반환합니다. "
+        "아직 색인을 만들지 않았으면 빈 목록을 반환합니다."
+    ),
+)
+def get_equipment() -> EquipmentCatalogResponse:
+    """등록 문서에서 확인한 제조사·로봇 모델 카탈로그를 조회 서비스에 전달한다."""
+    return equipment.list_equipment()

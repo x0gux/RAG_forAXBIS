@@ -69,7 +69,10 @@ class JsonConfigurationTests(unittest.TestCase):
 
     def test_json_server_change_reaches_launcher(self) -> None:
         """JSON의 주소 변경이 실행 함수의 바인딩 인자로 전달되는지 확인한다."""
+        ui_directory = tempfile.TemporaryDirectory(prefix="llmrag-config-ui-")
+        self.addCleanup(ui_directory.cleanup)
         self.values["server_url"] = "http://localhost:8123"
+        self.values["ui_export_directory"] = ui_directory.name
         self.json_path.write_text(json.dumps(self.values), encoding="utf-8")
         configuration = self.settings_type()
         from scripts import run_server
@@ -87,6 +90,28 @@ class JsonConfigurationTests(unittest.TestCase):
         self.assertEqual(launch.call_args.kwargs["host"], "localhost")
         self.assertEqual(launch.call_args.kwargs["port"], 8123)
         self.assertEqual(launch.call_args.kwargs["reload"], self.values["server_reload"])
+
+    def test_missing_ui_build_stops_the_server_before_launching(self) -> None:
+        """UI 빌드 결과가 없으면 서버를 시작하지 않고 빌드 안내로 종료한다."""
+        self.values["server_url"] = "http://localhost:8123"
+        self.values["ui_export_directory"] = str(Path(self.json_path.parent) / "missing-ui")
+        self.json_path.write_text(json.dumps(self.values), encoding="utf-8")
+        configuration = self.settings_type()
+        from scripts import run_server
+
+        with (
+            patch.object(run_server, "settings", configuration),
+            patch.object(run_server, "running_runtime", return_value=nullcontext()),
+            patch.object(run_server, "initialize_database", return_value=configuration),
+            patch.object(run_server, "run_compose"),
+            patch.object(run_server.subprocess, "run"),
+            patch.object(run_server, "QdrantClient"),
+            patch.object(run_server.uvicorn, "run") as launch,
+        ):
+            with self.assertRaises(SystemExit) as raised:
+                run_server.main()
+        self.assertIn("npm run build", str(raised.exception))
+        launch.assert_not_called()
 
     def test_runtime_settings_are_required_and_resolve_project_paths(self) -> None:
         """독립 런타임의 실행값은 JSON에서 검증하고 보관 경로를 프로젝트 기준으로 읽는다."""

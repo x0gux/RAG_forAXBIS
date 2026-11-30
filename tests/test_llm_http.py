@@ -55,7 +55,7 @@ class LLMHTTPTests(unittest.TestCase):
         sent = self.answer.call_args.args[0]
         self.assertEqual((sent.llm.provider, sent.llm.model, sent.llm.effort), ("anthropic", "offline-claude", "low"))
         self.assertEqual(sent.llm.api_key.get_secret_value(), self.key)
-        self.assertEqual(set(response.json()), {"answer", "answer_mode", "sources"})
+        self.assertEqual(set(response.json()), {"answer", "answer_mode", "sources", "session_id"})
         self.assertNotIn(self.key, response.text)
 
     def test_unavailable_model_or_option_is_rejected_before_answering(self) -> None:

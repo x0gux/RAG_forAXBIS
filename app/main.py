@@ -1,20 +1,20 @@
-"""FastAPI에 Streamlit 화면을 연결하고 공통 API와 예외 응답을 제공한다."""
+"""FastAPI에 공통 API와 예외 응답을 제공하고 React UI 빌드 결과를 함께 서빙한다."""
 
-import streamlit as st
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router
-from app.core.config import PROJECT_ROOT, settings
+from app.core.config import settings
 from app.schemas import HealthResponse
 from app.services import (
-    ConversationServiceError, LLMConfigurationError, LLMInputError, LLMServiceError, PipelineNotImplementedError,
+    ConversationNotFoundError, ConversationServiceError, LLMConfigurationError, LLMInputError,
+    LLMServiceError, PipelineNotImplementedError,
     ManualConflictError, ManualInputError, ManualStorageError,
     RAGInputTooLargeError, SearchServiceError,
 )
 
-streamlit_app = st.App(PROJECT_ROOT / "ui/app.py")
 app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
@@ -23,7 +23,6 @@ app = FastAPI(
         "장비 매뉴얼을 자동 검색·재정렬하고 근거에 따라 답변합니다. "
         "Markdown 업로드는 원문을 보관하고 JSONL 변환·DB 저장·벡터 색인을 수행합니다."
     ),
-    lifespan=streamlit_app.lifespan(),
 )
 app.include_router(router)
 
@@ -60,12 +59,14 @@ async def pipeline_not_implemented(
 @app.exception_handler(ManualInputError)
 @app.exception_handler(ManualConflictError)
 @app.exception_handler(ManualStorageError)
+@app.exception_handler(ConversationNotFoundError)
 @app.exception_handler(ConversationServiceError)
 async def service_error(
     _request: Request,
     exc: (
         LLMConfigurationError | LLMInputError | LLMServiceError | SearchServiceError | RAGInputTooLargeError
-        | ManualInputError | ManualConflictError | ManualStorageError | ConversationServiceError
+        | ManualInputError | ManualConflictError | ManualStorageError | ConversationNotFoundError
+        | ConversationServiceError
     ),
 ) -> JSONResponse:
     """입력·매뉴얼·검색·AI·대화 저장 오류를 원문 노출 없이 HTTP 응답으로 전달한다."""
@@ -83,6 +84,8 @@ async def service_error(
         status, code = 409, "manual_already_exists"
     elif isinstance(exc, ManualStorageError):
         status, code = 503, "manual_storage_failed"
+    elif isinstance(exc, ConversationNotFoundError):
+        status, code = 404, "conversation_not_found"
     elif isinstance(exc, ConversationServiceError):
         status, code = 503, "conversation_unavailable"
     else:
@@ -105,5 +108,10 @@ def health() -> HealthResponse:
     return HealthResponse(app_name=settings.app_name, environment=settings.app_env)
 
 
-# 루트 화면이 API·문서·상태 확인 경로를 가리지 않도록 마지막에 연결한다.
-app.mount(settings.main_path, streamlit_app)
+# UI 빌드 결과가 없을 때는 run_server가 시작 전에 알리므로 여기서는 존재 확인을 미룬다.
+# API·문서·상태 확인 경로를 가리지 않도록 UI는 마지막에 연결한다.
+app.mount(
+    settings.main_path,
+    StaticFiles(directory=settings.ui_export_directory, html=True, check_dir=False),
+    name="ui",
+)

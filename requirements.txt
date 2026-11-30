@@ -9,6 +9,7 @@ qdrant-client==1.20.0
 python-dotenv==1.2.4
 python-multipart==0.0.32
 markdown-it-py==4.2.0
+httpx==0.28.1
 PyMuPDF==2.1
 openpyxl==3.1.5
 py7zr==1.1.4
@@ -16,5 +17,3 @@ rapidocr-onnxruntime==1.4.4
 openai==3.42.0
 anthropic==2.6.0
 -r requirements-inference.txt
-# FastAPI가 화면도 제공하므로 UI 의존성을 함께 설치합니다.
--r requirements-ui.txt

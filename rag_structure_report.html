@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXBIS RAG 프로젝트 구조 분석 보고서</title>
+<style>
+  :root {
+    --p1: #2563eb; --p1-bg: #eff6ff; --p1-border: #bfdbfe;
+    --p2: #0d9488; --p2-bg: #f0fdfa; --p2-border: #99f6e4;
+    --warn: #d97706; --warn-bg: #fffbeb; --warn-border: #fde68a;
+    --good: #16a34a; --good-bg: #f0fdf4;
+    --text: #1e293b; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--text); background: var(--bg); line-height: 1.65; padding-bottom: 80px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #fff; padding: 48px 0 40px; margin-bottom: 32px;
+  }
+  header.hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+  header.hero p { color: #cbd5e1; font-size: 14px; }
+  header.hero .meta { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: #94a3b8; }
+  nav.toc {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 32px;
+  }
+  nav.toc h2 { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  nav.toc ol { padding-left: 20px; columns: 2; font-size: 14px; }
+  nav.toc a { color: var(--p1); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  section { margin-bottom: 44px; }
+  h2.sec {
+    font-size: 22px; font-weight: 700; padding-bottom: 10px; margin-bottom: 20px;
+    border-bottom: 2px solid var(--line);
+  }
+  h3 { font-size: 17px; font-weight: 700; margin: 24px 0 10px; }
+  h3 .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; vertical-align: 2px; margin-left: 8px; }
+  .tag.p1 { background: var(--p1-bg); color: var(--p1); border: 1px solid var(--p1-border); }
+  .tag.p2 { background: var(--p2-bg); color: var(--p2); border: 1px solid var(--p2-border); }
+  p { margin-bottom: 10px; font-size: 15px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 18px;
+  }
+  .card.p1 { border-left: 4px solid var(--p1); }
+  .card.p2 { border-left: 4px solid var(--p2); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  pre.tree {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 18px 20px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px;
+    line-height: 1.55; overflow-x: auto; margin: 12px 0;
+  }
+  pre.tree .cmt { color: #7dd3fc; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 14px 0; }
+  .flow .step {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; flex: 1 1 0; min-width: 110px; position: relative;
+  }
+  .flow .step b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .flow .step small { color: var(--muted); font-size: 12px; line-height: 1.4; display: block; }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 16px; flex: 0 0 auto; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+  .pill { font-size: 12.5px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+  .pill b { font-weight: 600; }
+  ul.list { padding-left: 20px; margin: 8px 0 14px; font-size: 14.5px; }
+  ul.list li { margin-bottom: 6px; }
+  .box { border-radius: 10px; padding: 14px 18px; margin: 12px 0; font-size: 14px; }
+  .box.good { background: var(--good-bg); border: 1px solid #bbf7d0; }
+  .box.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+  .box h4 { font-size: 14px; margin-bottom: 8px; }
+  .box ul { padding-left: 18px; }
+  .box li { margin-bottom: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } nav.toc ol { columns: 1; } }
+  .stat-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 0; }
+  .stat {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 18px; min-width: 130px; flex: 1;
+  }
+  .stat .v { font-size: 22px; font-weight: 700; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .stat.blue .v { color: var(--p1); } .stat.teal .v { color: var(--p2); }
+  .verdict {
+    background: linear-gradient(135deg, #eff6ff, #f0fdfa);
+    border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px;
+  }
+  .verdict h3 { margin-top: 0; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 60px; }
+  code.inline {
+    background: #f1f5f9; border: 1px solid var(--line); border-radius: 5px;
+    padding: 1px 6px; font-family: "SF Mono", Menlo, monospace; font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>AXBIS RAG 프로젝트 구조 분석 보고서</h1>
+    <p>동일한 KUKA AMR 매뉴얼 도메인을 다루는 두 RAG 프로젝트의 아키텍처·파이프라인·코드 품질 비교 분석</p>
+    <div class="meta">
+      <span>작성일: 2026-11-30</span>
+      <span>대상 A: axbis_rag_c/RAG_forAXBIS</span>
+      <span>대상 B: axbis_rag_llm</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#summary">핵심 요약</a></li>
+    <li><a href="#compare">한눈에 비교</a></li>
+    <li><a href="#p1">프로젝트 A — RAG_forAXBIS</a></li>
+    <li><a href="#p1-arch">A. 아키텍처와 계층</a></li>
+    <li><a href="#p1-pipe">A. RAG 파이프라인</a></li>
+    <li><a href="#p1-qual">A. 코드 품질 평가</a></li>
+    <li><a href="#p2">프로젝트 B — axbis_rag_llm</a></li>
+    <li><a href="#p2-arch">B. 아키텍처와 계층</a></li>
+    <li><a href="#p2-pipe">B. RAG 파이프라인</a></li>
+    <li><a href="#p2-qual">B. 코드 품질 평가</a></li>
+    <li><a href="#verdict">종합 결론</a></li>
+  </ol>
+</nav>
+
+<!-- ===================== 요약 ===================== -->
+<section id="summary">
+  <h2 class="sec">1. 핵심 요약</h2>
+  <div class="card p1">
+    <h3 style="margin-top:0">A. RAG_forAXBIS <span class="tag p1">Python 단일 스택 · 운영 지향</span></h3>
+    <p>FastAPI + Streamlit을 <b>단일 프로세스</b>로 묶은 매뉴얼 RAG 서버. 설정·보안·테스트 규율이 뚜렷하며, PostgreSQL을 원본 기준(Source of Truth)으로 삼고 Qdrant를 재구성 가능한 파생 색인으로 취급하는 <b>세대(generation) 전환 설계</b>가 핵심입니다. 하이브리드 검색 + 리랭커 + 토큰 예산 배분 + LLM 판단 루프까지 갖춘 정밀한 RAG 파이프라인을 가집니다.</p>
+  </div>
+  <div class="card p2">
+    <h3 style="margin-top:0">B. axbis_rag_llm <span class="tag p2">Python + React · 프로토타입 지향</span></h3>
+    <p><code class="inline">src/</code> 코어를 CLI(Typer)·Streamlit(1세대)·FastAPI+Next.js(2세대, 현 주력) 세 진입점이 공유하는 구조. 임베딩을 Docker 사이드카로 분리하고 벡터는 <b>Pinecone 클라우드</b>, 답변은 <b>Google Gemini REST</b>를 사용합니다. 프론트엔드(세션·그룹 UX)는 성숙했지만, 과거 세대 코드와 설정 불일치·보안 결함이 남아 있습니다.</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat blue"><div class="v">~11,400줄</div><div class="l">A 총 규모</div></div>
+    <div class="stat blue"><div class="v">263개</div><div class="l">A 테스트 수</div></div>
+    <div class="stat teal"><div class="v">~4,400줄</div><div class="l">B 총 규모</div></div>
+    <div class="stat teal"><div class="v">0개</div><div class="l">B 자동화 테스트</div></div>
+  </div>
+</section>
+
+<!-- ===================== 비교표 ===================== -->
+<section id="compare">
+  <h2 class="sec">2. 한눈에 비교</h2>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th style="width:170px">항목</th><th>A. RAG_forAXBIS</th><th>B. axbis_rag_llm</th></tr></thead>
+    <tbody>
+      <tr><th>UI 스택</th><td>Streamlit (FastAPI에 마운트, 단일 프로세스)</td><td>Next.js 14 + React 18 + Tailwind (별도 프로세스)</td></tr>
+      <tr><th>API 서버</th><td>FastAPI · 엔드포인트 4개 (얇은 라우트 + 중앙 예외 매핑)</td><td>FastAPI · 10여 개 엔드포인트 + OpenAI 호환 게이트웨이</td></tr>
+      <tr><th>벡터 DB</th><td>Qdrant (로컬 Docker, 세대 컬렉션 포인터 전환)</td><td>Pinecone (클라우드 serverless, aws us-east-1)</td></tr>
+      <tr><th>임베딩</th><td>bge-m3 로컬 in-process (Lock 지연 로드, 1024차원)</td><td>bge-m3 — Docker 사이드카 HTTP 호출 (:8001)</td></tr>
+      <tr><th>리랭커</th><td>bge-reranker-v2-m3 (sigmoid 점수)</td><td>없음</td></tr>
+      <tr><th>답변 LLM</th><td>OpenAI Responses / Claude Messages (제공자 API로 토큰 정확 계산)</td><td>Gemini REST 직접 호출 + 모델 폴백 체인 (OpenAI/Anthropic도 지원)</td></tr>
+      <tr><th>청킹</th><td>markdown-it 토큰 기반 · 줄번호·페이지·절 경로 보존 · 1,000자(표 1,800) · 토크나이저 이진 탐색 절단</td><td>LangChain RecursiveCharacterTextSplitter · 600자 / overlap 80 · MD 헤더 우선</td></tr>
+      <tr><th>대화 이력</th><td>PostgreSQL 세션 + 후속 질문 LLM 재작성 (6턴, TTL)</td><td>없음 (프론트 localStorage의 UI 세션만 존재)</td></tr>
+      <tr><th>설정 관리</th><td>config/settings.json + Pydantic 엄격 검증, 비밀값은 env/.env 전용</td><td>.env + 클래스 속성 싱글턴 (dead 키·중복 키 다수)</td></tr>
+      <tr><th>검색 품질 장치</th><td>식별자 정확 검색 · 장비/버전 필터 · 이웃 확장 · 재검색 루프(최대 3회) · 모호성 확인 질문</td><td>단발 top-k(5) 밀집 검색 + 그룹 메타데이터 필터 (단, 필터가 실제로는 무시됨)</td></tr>
+      <tr><th>보안</th><td>SecretStr · 오류 응답 입력 원문 제거 · 키 비노출 테스트까지 검증</td><td><code class="inline">/config/pinecone</code>이 키 평문 반환 + CORS <code class="inline">*</code>, 무인증 LLM 프록시</td></tr>
+      <tr><th>테스트</th><td>unittest 28개 파일 · 263개 (메모리 Qdrant, E2E 포함)</td><td>없음 (루트 test_*.py는 수동 실험 스크립트)</td></tr>
+      <tr><th>성숙도</th><td>운영 배포 지향 — 무결성·복구·마이그레이션 설계 포함</td><td>빠른 실험/데모 지향 — 3세대 UI 공존, 기술 부채 존재</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ===================== 프로젝트 A ===================== -->
+<section id="p1">
+  <h2 class="sec">3. 프로젝트 A — RAG_forAXBIS</h2>
+
+  <h3 id="p1-arch">3.1 아키텍처와 계층 <span class="tag p1">단일 프로세스 통합</span></h3>
+  <p>핵심은 <b>FastAPI 앱에 Streamlit을 마운트</b>하는 방식입니다. <code class="inline">app/main.py</code>가 Streamlit 앱 객체를 만들어 lifespan으로 묶고, 루트 경로에 마운트하되 라우터보다 <b>마지막에</b> 연결해 <code class="inline">/api/v1/*</code>, <code class="inline">/docs</code>, <code class="inline">/health</code>를 가리지 않게 합니다. UI는 같은 서버의 HTTP API를 httpx로 호출하는 씬 클라이언트입니다.</p>
+
+  <pre class="tree">RAG_forAXBIS/
+├── app/
+│   ├── main.py              <span class="cmt">(109줄) 앱 구성 + 예외→HTTP 매핑 + /health</span>
+│   ├── schemas.py           <span class="cmt">(311줄) Pydantic 요청·응답 검증 전담</span>
+│   ├── api/routes.py        <span class="cmt">(114줄) 엔드포인트 4개</span>
+│   ├── core/
+│   │   ├── config.py        <span class="cmt">(261줄) settings.json 검증 + 비밀값 env-only 분리</span>
+│   │   └── runtime.py       <span class="cmt">(134줄) 전용 WSL 배포판 Docker 엔진 관리</span>
+│   └── services/            <span class="cmt">17개 모듈 · 2,709줄 (도메인 로직 전부)</span>
+├── ui/                      <span class="cmt">(221줄) Streamlit 3페이지: home / chat / manuals</span>
+├── scripts/                 <span class="cmt">(1,051줄) 런타임 설치·DB 초기화·문서 일괄 변환</span>
+├── tests/                   <span class="cmt">(6,381줄 · 263개 테스트)</span>
+├── migrations/              <span class="cmt">PostgreSQL 테이블 5개 SQL</span>
+├── documents/markdown/      <span class="cmt">변환된 매뉴얼 원본 (Markdown 단일 형식)</span>
+└── config/settings.json     <span class="cmt">공개 설정의 유일한 진실 원천</span></pre>
+
+  <div class="pill-row">
+    <span class="pill"><b>계층:</b> schemas(검증) → routes(위임) → services(도메인) → core(설정·인프라)</span>
+    <span class="pill"><b>예외:</b> 10개 예외 클래스를 main.py 한곳에서 HTTP로 매핑</span>
+    <span class="pill"><b>DI:</b> 서비스 함수가 키워드 전용 <code class="inline">config</code> 인자로 설정 주입</span>
+  </div>
+
+  <h3>주요 서비스 모듈</h3>
+  <table>
+    <thead><tr><th style="width:200px">모듈</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">rag.py</code> (239)</td><td>오케스트레이터 — 색인 확인 → 장비·버전 필터 → 하이브리드 검색 루프 → 재정렬 → 이웃 확장 → 토큰 예산 근거 선택 → LLM 판단 → 재검색</td></tr>
+      <tr><td><code class="inline">indexing.py</code> (217)</td><td>색인 지문(SHA256) 대조, <code class="inline">pg_advisory_xact_lock</code> 보호 세대 재구성 — 새 컬렉션 전체 재색인 후 SQL 포인터 원자적 교체</td></tr>
+      <tr><td><code class="inline">search_models.py</code> (159)</td><td>임베딩/리랭커 싱글턴, Lock 지연 로드, 배치 추론</td></tr>
+      <tr><td><code class="inline">keyword_search.py</code> (58)</td><td>오류코드·파라미터명 등 식별자의 Qdrant scroll + 정규식 정확 검색</td></tr>
+      <tr><td><code class="inline">equipment.py</code> / <code class="inline">versions.py</code></td><td>질문에서 제조사·모델·버전 추출 → 검색 범위 필터 + 버전 모호성 확인 질문</td></tr>
+      <tr><td><code class="inline">conversations.py</code> (110)</td><td>PG 세션(FOR UPDATE / SKIP LOCKED), 후속 질문을 독립 질문으로 LLM 재작성</td></tr>
+      <tr><td><code class="inline">llm.py</code> + 제공자 2종</td><td>제공자 중립 파사드 — OpenAI Responses / Anthropic Messages, 토큰 계산도 제공자 API 사용</td></tr>
+      <tr><td><code class="inline">manuals.py</code> / <code class="inline">bulk_manuals.py</code></td><td>단계적 커밋 + 보상 정리, 결정적 ID 일괄 등록, 구문서 retire</td></tr>
+      <tr><td><code class="inline">document_conversion.py</code> (357)</td><td>폴더 전체 PDF/XLSX/TXT/압축 내부 재귀 조사 → 계열 식별 → 최신 버전 선택 → Markdown 변환</td></tr>
+    </tbody>
+  </table>
+
+  <h3>데이터 계층</h3>
+  <ul class="list">
+    <li><b>PostgreSQL = 원본 기준</b>: <code class="inline">manual_chunks.payload</code>(JSONB)에 청크 본문 전체를 보관하므로 Qdrant는 언제든 재구성 가능한 파생 색인입니다.</li>
+    <li><b>Qdrant</b>: 논리 컬렉션 <code class="inline">manual_chunks</code>(1024차원 Cosine) 뒤에 물리 세대 컬렉션 <code class="inline">manual_chunks__{uuid}</code>를 두고 포인터를 SQL에 보관 — 무중단 원자적 전환.</li>
+    <li><b>compose.yaml</b>: PostgreSQL 18.6 + Qdrant 1.20.0, 모든 값이 <code class="inline">${VAR:?}</code> 필수 환경변수 — 설정 파일이 유일한 진실 원천. 전용 WSL 배포판의 Docker Engine에서 구동.</li>
+  </ul>
+
+  <h3 id="p1-pipe">3.2 RAG 파이프라인</h3>
+  <div class="flow">
+    <div class="step"><b>질문 접수</b><small>세션 쿠키 → 이력 로드</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>질문 재작성</b><small>후속 질문을 독립 질문으로 (LLM)</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>색인 확인</b><small>서명 불일치 시 세대 재구성</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>범위 좁히기</b><small>제조사·모델·버전 필터</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>하이브리드 검색</b><small>식별자 정확 + 밀집 검색</small></div>
+  </div>
+  <div class="flow">
+    <div class="step"><b>재정렬</b><small>bge-reranker-v2-m3</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>이웃 확장</b><small>같은 절 ±청크, 최대 8개</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>근거 선택</b><small>토큰 예산 이진 탐색 배분</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>LLM 판단 (JSON)</b><small>sufficient / clarification / insufficient</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>재검색 루프</b><small>next_query, 최대 2회 추가</small></div>
+  </div>
+  <p>LLM이 스스로 근거 충분성을 판단하고(<code class="inline">RAGDecision</code> 상태 기계 검증), 부족하면 새 질의로 재검색하며, 출처 간 충돌이면 사용자에게 확인 질문을 되돌립니다. 근거가 아예 없으면 매뉴얼을 참조하지 않은 일반 답변 모드로 전환합니다.</p>
+
+  <h3 id="p1-qual">3.3 코드 품질 평가</h3>
+  <div class="grid2">
+    <div class="box good">
+      <h4>✅ 잘된 점</h4>
+      <ul>
+        <li>한국어 docstring <b>100%</b> (모듈 25/26, 함수 83/83, 클래스 40/40) — AGENTS.md 규칙의 사실상 완전 준수</li>
+        <li>비밀값 체계: JSON에 비밀 필드 존재 시 즉시 실패, SecretStr, 오류 응답 입력 원문 제거, 테스트의 <code class="inline">assertNotIn(키, 응답)</code> 검증</li>
+        <li>테스트 코드(6,381줄) &gt; 프로덕션(3,574줄). 외부 의존성 완전 격리 + 메모리 Qdrant + Streamlit UI를 protobuf 수준까지 조작하는 E2E</li>
+        <li>하드코딩 제로 — URL·포트·경로·모델 revision까지 settings.json에서 관리</li>
+        <li>무결성 설계: 보상 정리, 세대 전환, upsert 후 검증, 누락 벡터 복구</li>
+      </ul>
+    </div>
+    <div class="box warn">
+      <h4>⚠️ 주의 지점</h4>
+      <ul>
+        <li><code class="inline">rag.answer_question</code>(약 148줄)이 전 파이프라인을 단일 함수로 수행 — 순환 복잡도 최고점 (Mock 주입으로 테스트는 가능)</li>
+        <li>등록/색인 함수의 상태 플래그 변수 증가 — 정확성을 위한 의도된 설계이나 가독성 부담</li>
+        <li>versions.py의 정규식 버전 파서 밀도가 높음</li>
+        <li>린터/포매터 설정(ruff, mypy 등) 부재 — 규칙이 AGENTS.md 문서에만 존재</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 프로젝트 B ===================== -->
+<section id="p2">
+  <h2 class="sec">4. 프로젝트 B — axbis_rag_llm</h2>
+
+  <h3 id="p2-arch">4.1 아키텍처와 계층 <span class="tag p2">3세대 UI가 공존하는 구조</span></h3>
+  <p>하나의 저장소에 <b>UI 세대가 시대순으로 누적</b>되어 있고, 코어 로직(<code class="inline">src/</code>)만이 모든 진입점이 공유합니다. 현재 주력은 <b>FastAPI 백엔드 + Next.js 14 프론트엔드</b> 조합입니다.</p>
+
+  <pre class="tree">axbis_rag_llm/
+├── src/                     <span class="cmt">코어 파이프라인 (모든 진입점이 공유하는 유일한 계층)</span>
+│   ├── config.py            <span class="cmt">(91)  .env 클래스 속성 싱글턴</span>
+│   ├── extractor.py         <span class="cmt">(152) pdf / docx / pptx / md 추출</span>
+│   ├── chunker.py           <span class="cmt">(87)  RecursiveCharacterTextSplitter 600/80</span>
+│   ├── embedder.py          <span class="cmt">(281) Docker 사이드카 호출 + Pinecone 저장</span>
+│   └── rag.py               <span class="cmt">(264) Gemini REST + 모델 폴백 체인</span>
+├── backend/app/main.py      <span class="cmt">(457) FastAPI — 현 주력 서버 ★</span>
+├── frontend/                <span class="cmt">Next.js 14 + React 18 + Tailwind — 현 주력 UI ★</span>
+│   └── src/components/{chat,sidebar}/  <span class="cmt">세션·그룹 UX (localStorage 지속)</span>
+├── app/                     <span class="cmt">1세대 Streamlit — OpenAI 임베딩 시절 유물, NameError 버그 보유</span>
+├── main.py                  <span class="cmt">(139) Typer CLI — ingest / ask (단, .md 수집 불가)</span>
+├── docker/                  <span class="cmt">임베딩 사이드카 (BGE-M3, :8001)</span>
+├── data/                    <span class="cmt">KUKA AMR 매뉴얼 md 19 + pdf 2 (약 41MB)</span>
+├── groups.json              <span class="cmt">문서 그룹 레지스트리 ["KUKA", "finance"]</span>
+├── test_*.py, dedupe_pinecone.py 등  <span class="cmt">루트 산재 수동 실험 스크립트</span>
+└── vectorstore/             <span class="cmt">ChromaDB 시절 빈 잔재</span></pre>
+
+  <h3>백엔드 엔드포인트 (backend/app/main.py)</h3>
+  <table>
+    <thead><tr><th style="width:230px">엔드포인트</th><th>기능</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">POST /ingest</code></td><td>파일 업로드 → 추출/청킹/Pinecone 저장</td></tr>
+      <tr><td><code class="inline">POST /ingest-data-file</code></td><td>data/ 폴더 기존 파일을 파일명으로 수집</td></tr>
+      <tr><td><code class="inline">POST /chat</code></td><td>RAG 질의 — 검색 + 생성 + 출처(content 300자) 반환</td></tr>
+      <tr><td><code class="inline">/v1/models</code>, <code class="inline">/v1/chat/completions</code></td><td>OpenAI 호환 게이트웨이 — 모델명으로 제공자 추론 프록시, 의사 SSE(80자 절단)</td></tr>
+      <tr><td><code class="inline">GET /config/pinecone</code></td><td>⚠️ Pinecone·Google 키를 평문 반환 (CORS <code class="inline">*</code>)</td></tr>
+      <tr><td><code class="inline">/data/*</code>, <code class="inline">/config/groups</code>, <code class="inline">/health</code></td><td>파일 목록, 벡터 수, 그룹 목록, 상태</td></tr>
+    </tbody>
+  </table>
+
+  <h3>프론트엔드 구조 (frontend/)</h3>
+  <ul class="list">
+    <li><b>API 연결</b>: <code class="inline">next.config.js</code> rewrites로 <code class="inline">/chat</code>, <code class="inline">/ingest</code> 등을 백엔드(:8000)로 프록시. <code class="inline">src/app/api/chat/route.ts</code>는 어디서도 호출되지 않는 유산 경로.</li>
+    <li><b>chat/</b>: MessageList(마크다운 렌더링), ChatInput, GroupSelect(문서 검색 그룹 선택), SourcesCollapsible(출처 표시)</li>
+    <li><b>sidebar/</b>: 세션 그룹 CRUD·정렬·검색 — hydration 불일치 방지, 빈 세션 재사용 등 성숙한 버그픽스 흔적</li>
+    <li><b>hooks</b>: <code class="inline">useSessionManagement</code>(localStorage <code class="inline">axia_sessions</code>/<code class="inline">axia_groups</code>), <code class="inline">useSettings</code>(메모리 전용, Pinecone 키는 서버에서 자동 수신)</li>
+    <li>⚠️ UI 세션 그룹(localStorage)과 문서 검색 그룹(Pinecone metadata)이라는 <b>서로 다른 "그룹" 개념이 혼재</b></li>
+  </ul>
+
+  <h3 id="p2-pipe">4.2 RAG 파이프라인</h3>
+  <div class="flow">
+    <div class="step"><b>수집</b><small>업로드 / data 파일 / CLI ingest</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>추출</b><small>pdf=페이지 · docx=문단 · pptx=슬라이드 · md=전체 1단위</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>청킹</b><small>MD 헤더→단락→문장 우선, 600자/80</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>임베딩</b><small>:8001/embed → bge-m3 (1024차원)</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>저장</b><small>Pinecone upsert (MD5 결정적 ID)</small></div>
+  </div>
+  <div class="flow">
+    <div class="step"><b>질문 임베딩</b><small>동일 bge-m3</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>검색</b><small>Pinecone top-5 코사인</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>생성</b><small>한국어 근거제한 프롬프트 → Gemini REST</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>폴백</b><small>404/429/503 시 다음 모델 순회</small></div>
+    <div class="arrow">→</div>
+    <div class="step"><b>응답</b><small>answer + sources → react-markdown</small></div>
+  </div>
+  <p>결정적 벡터 ID(<code class="inline">group|source|page|chunk_index|content</code>의 MD5)로 재수집 덮어쓰기를 보장하고, <code class="inline">dedupe_pinecone.py --dry-run</code>으로 과거 중복 정리 도구까지 갖춘 점은 실용적입니다. 다만 단발 검색이고 리랭커·대화 이력이 없어 후속 질문 맥락은 처리하지 못합니다.</p>
+
+  <h3 id="p2-qual">4.3 코드 품질 평가</h3>
+  <div class="grid2">
+    <div class="box good">
+      <h4>✅ 잘된 점</h4>
+      <ul>
+        <li>전 파일에 타입 힌트 + 한국어 docstring 일관 유지 (TS는 JSDoc)</li>
+        <li>API 키의 코드 하드코딩 없음 — env/요청 본문 경유, .gitignore에 .env·data·vectorstore 포함</li>
+        <li>결정적 임베딩 ID + replace 모드 + dedupe 도구의 논리적 정합</li>
+        <li>프론트엔드 컴포넌트 분리("와이어링만 담당")와 hydration 처리 완성도</li>
+        <li>chunking_strategy.md 문서화가 실제 구현과 일치</li>
+      </ul>
+    </div>
+    <div class="box warn">
+      <h4>⚠️ 문제점</h4>
+      <ul>
+        <li><b>자동화 테스트 0개</b> — 루트 test_*.py는 pytest가 아닌 수동 스크립트</li>
+        <li>3세대 UI 공존: Streamlit 앱은 현재 파이프라인과 어긋나고 NameError 버그 보유, Chroma 잔재(requirements.txt에 streamlit·chromadb, langchain-text-splitters 누락)</li>
+        <li>수집 파이프라인이 CLI / Streamlit / FastAPI 3곳에 복사됨</li>
+        <li>하드코딩 잔존: Pinecone aws/us-east-1·차원값, Google API URL, CORS <code class="inline">*</code>, page.tsx의 인덱스명, Dockerfile(gte-Qwen2) ↔ compose(bge-m3) ↔ 코드 차원 불일치</li>
+        <li>기능 결함: 프론트의 group 필터가 백엔드 ChatRequest에 없어 무시됨 · 키 평문 반환 엔드포인트 · 무인증 LLM 프록시 · /chat에서 동일 질의 2중 검색 · CLI가 .md 수집 불가 · dead .env 키 다수</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 결론 ===================== -->
+<section id="verdict">
+  <h2 class="sec">5. 종합 결론</h2>
+  <div class="verdict">
+    <h3>두 프로젝트는 같은 도메인, 다른 국면</h3>
+    <p>두 프로젝트 모두 KUKA AMR 매뉴얼을 다루고, bge-m3(1024차원) 임베딩과 FastAPI, 한국어 docstring 문화를 공유합니다. 차이는 <b>목적과 성숙 국면</b>입니다.</p>
+    <ul class="list">
+      <li><b>A (RAG_forAXBIS)</b>는 "정확성·무결성·운영"에 무게 — 검색 품질 장치(리랭커·필터·재검색 루프·모호성 확인), 원자적 색인 전환, 엄격한 설정/보안 규율, 263개 테스트. 대가로 일부 함수의 절차적 복잡도가 높고, UI 확장성은 Streamlit 한계 안에 있음.</li>
+      <li><b>B (axbis_rag_llm)</b>는 "속도·UX 실험"에 무게 — React 기반의 완성도 있는 채팅/세션/그룹 UX와 클라우드 벡터 DB(Pinecone), 모델 폴백 체인. 대가로 기술 부채(3세대 공존, 무테스트, 보안 결함, 설정 불일치)가 누적됨.</li>
+    </ul>
+    <h3>활용 제안</h3>
+    <ul class="list">
+      <li><b>즉시 조치 (B)</b>: 키 평문 반환 엔드포인트 제거, CORS 축소, ChatRequest에 group 필드 반영, 1세대 Streamlit·Chroma 잔재·dead .env 키 정리, Dockerfile↔compose↔코드 모델명 통일.</li>
+      <li><b>구조 개선 (B)</b>: 루트 실험 스크립트를 scripts/로 이동, 수집 파이프라인을 src/ 한곳으로 통합, 최소한의 pytest 도입.</li>
+      <li><b>상호 보완</b>: B의 Next.js UI를 A의 FastAPI 위에 얹으면(현재 Streamlit 대체) A의 파이프라인 품질 + B의 UX를 결합할 수 있습니다. 반대로 B에 검색 품질이 필요해지면 A의 리랭커·필터·재검색 설계를 이식하는 것이 가장 효율적입니다.</li>
+      <li><b>A의 남은 과제</b>: ruff/mypy 등 린터 도입으로 AGENTS.md 규칙을 도구로 강제하고, answer_question의 단계 분리를 검토.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  AXBIS RAG 프로젝트 구조 분석 보고서 · 2026-11-30 생성 · 정적 코드 분석 기반 (실행 결과 미포함)
+</footer>
+
+</div>
+</body>
+</html>

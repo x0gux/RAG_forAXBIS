@@ -2,7 +2,7 @@
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 import unittest
 from unittest.mock import MagicMock, patch
@@ -24,7 +24,7 @@ with (
         AnthropicSelection, ConversationTurn, LLMResponse, ManualMetadata, QuestionRequest, QuestionResponse, Source,
     )
     from app.services import (
-        ConversationServiceError, LLMServiceError, RAGInputTooLargeError, SearchServiceError,
+        ConversationNotFoundError, ConversationServiceError, LLMServiceError, RAGInputTooLargeError, SearchServiceError,
     )
     from app.services import conversations
 
@@ -77,7 +77,8 @@ class ConversationServiceTests(unittest.TestCase):
     def test_first_question_creates_server_session_without_rewrite(self) -> None:
         """처음 보낸 질문을 그대로 처리하고 서버가 생성한 세션에 저장한다."""
         result, session_id = conversations.answer_in_conversation(self.request, None, config=self.config)
-        self.assertEqual(result, self.reply)
+        self.assertEqual(result.answer, self.reply.answer)
+        self.assertEqual(result.session_id, session_id)
         self.assertIsInstance(session_id, UUID)
         self.answer.assert_called_once_with(self.request, config=self.config)
         self.generate.assert_not_called()
@@ -102,7 +103,7 @@ class ConversationServiceTests(unittest.TestCase):
         result, session_id = conversations.answer_in_conversation(
             self.request, self.session_id, config=self.config,
         )
-        self.assertEqual((result, session_id), (self.reply, self.session_id))
+        self.assertEqual((result.answer, result.session_id, session_id), (self.reply.answer, self.session_id, self.session_id))
         sent = self.generate.call_args.args[0]
         self.assertEqual(sent.response_format, "json")
         self.assertEqual(sent.max_output_tokens, 256)
@@ -177,7 +178,7 @@ class ConversationServiceTests(unittest.TestCase):
         result, session_id = conversations.answer_in_conversation(
             self.request, self.session_id, config=self.config,
         )
-        self.assertEqual(result, self.reply)
+        self.assertEqual(result.session_id, session_id)
         self.assertNotEqual(session_id, self.session_id)
         self.generate.assert_not_called()
         inserts = [
@@ -306,6 +307,137 @@ class ConversationServiceTests(unittest.TestCase):
             call.args[0].lstrip().upper().startswith("UPDATE")
             for call in self.connection.execute.call_args_list
         ))
+
+
+class ConversationStoreTests(unittest.TestCase):
+    """대화 세션의 목록·조회·삭제가 보관 규칙과 식별자 계약을 지키는지 확인한다."""
+
+    def setUp(self) -> None:
+        """가짜 DB 트랜잭션과 실행 설정을 준비한다."""
+        self.config = Settings(
+            _env_file=None, database_password="offline-conversation-database-key",
+            conversation_ttl_seconds=86400,
+        )
+        self.session_id = UUID(int=401)
+        self.connection = MagicMock()
+        self.connection.__enter__.return_value = self.connection
+        self.connect = self.enterContext(
+            patch.object(conversations.psycopg, "connect", return_value=self.connection),
+        )
+
+    @staticmethod
+    def turn(question: str) -> dict[str, Any]:
+        """저장 형식의 대화 한 턴을 만든다."""
+        return ConversationTurn(
+            question=question, resolved_question=question, answer=f"{question}에 대한 답변",
+        ).model_dump()
+
+    def test_list_returns_recent_summaries_with_first_question_titles(self) -> None:
+        """빈 이력 세션을 제외한 요약을 최근 갱신 순으로 만들고 만료 세션을 먼저 정리한다."""
+        updated = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+        rows = [
+            (self.session_id, [self.turn("첫 질문"), self.turn("둘째 질문")], updated),
+            (UUID(int=402), [self.turn("다른 대화")], updated),
+        ]
+        self.connection.execute.side_effect = [
+            MagicMock(),
+            MagicMock(fetchall=MagicMock(return_value=rows)),
+        ]
+        summaries = conversations.list_conversations(config=self.config)
+        self.assertEqual([
+            (item.session_id, item.title, item.turn_count, item.updated_at) for item in summaries
+        ], [
+            (self.session_id, "첫 질문", 2, updated),
+            (UUID(int=402), "다른 대화", 1, updated),
+        ])
+        deletes = [
+            call for call in self.connection.execute.call_args_list
+            if call.args[0].lstrip().upper().startswith("DELETE")
+        ]
+        self.assertEqual(len(deletes), 1)
+        self.assertIn("SKIP LOCKED", deletes[0].args[0].upper())
+        selects = [
+            call for call in self.connection.execute.call_args_list
+            if call.args[0].lstrip().upper().startswith("SELECT")
+        ]
+        self.assertEqual(len(selects), 1)
+        self.assertIn("jsonb_array_length(history) > 0", selects[0].args[0])
+        self.assertIn("ORDER BY updated_at DESC", selects[0].args[0])
+
+    def test_list_rejects_malformed_history_without_exposing_it(self) -> None:
+        """손상된 저장 이력을 빈 목록으로 숨기지 않고 명시적인 실패로 전달한다."""
+        self.connection.execute.side_effect = [
+            MagicMock(),
+            MagicMock(fetchall=MagicMock(return_value=[
+                (self.session_id, [{"private": "stored-secret"}], datetime(2026, 1, 2, tzinfo=timezone.utc)),
+            ])),
+        ]
+        with self.assertRaises(ConversationServiceError) as raised:
+            conversations.list_conversations(config=self.config)
+        self.assertNotIn("stored-secret", str(raised.exception))
+        self.assertTrue(raised.exception.__suppress_context__)
+
+    def test_read_returns_turns_in_storage_order(self) -> None:
+        """세션 이력을 저장 순서대로 반환하고 제목은 첫 질문으로 정한다."""
+        self.connection.execute.return_value.fetchone.return_value = (
+            [self.turn("첫 질문"), self.turn("둘째 질문")],
+        )
+        detail = conversations.read_conversation(self.session_id, config=self.config)
+        self.assertEqual(detail.session_id, self.session_id)
+        self.assertEqual(detail.title, "첫 질문")
+        self.assertEqual([turn.question for turn in detail.turns], ["첫 질문", "둘째 질문"])
+        read_sql = self.connection.execute.call_args.args[0].upper()
+        self.assertIn("JSONB_ARRAY_LENGTH(HISTORY) > 0", read_sql)
+
+    def test_read_missing_session_is_reported_as_not_found(self) -> None:
+        """없거나 만료된 세션 조회를 찾을 수 없음으로 알린다."""
+        self.connection.execute.return_value.fetchone.return_value = None
+        with self.assertRaises(ConversationNotFoundError):
+            conversations.read_conversation(self.session_id, config=self.config)
+
+    def test_delete_removes_the_requested_session_only(self) -> None:
+        """요청한 식별자 하나만 삭제 조건으로 전달한다."""
+        self.connection.execute.return_value = MagicMock(rowcount=1)
+        conversations.delete_conversation(self.session_id, config=self.config)
+        deletes = [
+            call for call in self.connection.execute.call_args_list
+            if call.args[0].lstrip().upper().startswith("DELETE")
+        ]
+        self.assertEqual(len(deletes), 1)
+        self.assertEqual(deletes[0].args[1], (self.session_id,))
+
+    def test_delete_missing_session_is_reported_as_not_found(self) -> None:
+        """삭제 대상이 없으면 찾을 수 없음으로 알린다."""
+        self.connection.execute.return_value = MagicMock(rowcount=0)
+        with self.assertRaises(ConversationNotFoundError):
+            conversations.delete_conversation(self.session_id, config=self.config)
+
+    def test_create_inserts_empty_session_and_returns_identifier(self) -> None:
+        """빈 이력 세션을 저장하고 발급한 식별자를 반환한다."""
+        created = conversations.create_conversation(config=self.config)
+        self.assertIsInstance(created, UUID)
+        inserts = [
+            call for call in self.connection.execute.call_args_list
+            if call.args[0].lstrip().upper().startswith("INSERT")
+        ]
+        self.assertEqual(len(inserts), 1)
+        self.assertEqual(inserts[0].args[1][0], created)
+        self.assertEqual(inserts[0].args[1][1].obj, [])
+
+    def test_database_failure_hides_connection_details(self) -> None:
+        """DB 연결 실패를 접속 문자열 노출 없이 세션 오류로 전달한다."""
+        self.connect.side_effect = psycopg.OperationalError("private-store-dsn")
+        operations = (
+            lambda: conversations.list_conversations(config=self.config),
+            lambda: conversations.read_conversation(self.session_id, config=self.config),
+            lambda: conversations.delete_conversation(self.session_id, config=self.config),
+        )
+        for operation in operations:
+            with self.subTest(operation=operation):
+                with self.assertRaises(ConversationServiceError) as raised:
+                    operation()
+                self.assertNotIn("private-store-dsn", str(raised.exception))
+                self.assertTrue(raised.exception.__suppress_context__)
 
 
 if __name__ == "__main__":

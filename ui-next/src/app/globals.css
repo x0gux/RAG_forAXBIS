@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-50 text-gray-900;
+}
+
+/* ===== 스크롤바 숨김 유틸리티 ===== */
+/* 스크롤 기능은 유지하고 스크롤바만 숨김 */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE, Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* ===== 전역: body 스크롤바 숨김 (전체화면 고정 앱) ===== */
+html,
+body {
+  overflow: hidden;
+  height: 100%;
+}
+
+/* ===== 다크 테마용 얇은 스크롤바 (숨김 대신 원하면 이 클래스 사용) ===== */
+.thin-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #2e2e2e;
+  border-radius: 2px;
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #2e2e2e transparent;
+}

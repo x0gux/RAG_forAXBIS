@@ -1,10 +1,12 @@
 # 매뉴얼 RAG 서버
 
-장비 매뉴얼 검색·답변 시스템을 위한 FastAPI 서버와 Streamlit UI입니다. FastAPI를 한 번 실행하면 설정된 서버 주소에서 화면도 함께 사용할 수 있습니다. Windows의 프로젝트 전용 WSL 2 배포판에서 Docker Engine과 PostgreSQL·Qdrant를 실행하고, API·UI와 모델 추론은 JSON에 지정한 Windows Python 가상환경을 사용합니다. URL·포트·경로 등 공개 설정은 [config/settings.json](config/settings.json) 한곳에서 관리합니다.
+장비 매뉴얼 검색·답변 시스템을 위한 FastAPI 서버와 React(Next.js) UI입니다. FastAPI가 API와 UI 빌드 결과를 함께 서빙하므로 한 번 실행하면 설정된 서버 주소에서 화면도 함께 사용할 수 있습니다. Windows의 프로젝트 전용 WSL 2 배포판에서 Docker Engine과 PostgreSQL·Qdrant를 실행하고, API와 모델 추론은 JSON에 지정한 Windows Python 가상환경을 사용합니다. URL·포트·경로 등 공개 설정은 [config/settings.json](config/settings.json) 한곳에서 관리합니다.
+
+[ui-next/](ui-next/)는 서빙되는 React UI 소스입니다. 배포에는 `ui-next` 안에서 `npm install && npm run build`로 만든 `out/` 빌드 결과가 필요하고, 화면을 고치는 동안에는 `npm run dev`로 개발 서버에서 바로 검증할 수 있습니다. 자세한 연결 방식은 [ui-next/README.md](ui-next/README.md)에 정리되어 있습니다.
 
 질문 API는 Qdrant의 식별자 정확 검색·벡터 검색, 로컬 임베딩·재정렬, 입력 토큰 제한과 OpenAI·Claude 답변 생성을 연결합니다. 질문에서 등록된 제조사·로봇 모델을 확인하면 해당 메타데이터로 검색 범위를 좁힙니다. 검색량은 서버가 자동으로 조절하며, 근거가 부족하면 설정된 횟수 안에서 추가 검색합니다. PostgreSQL에 등록 문서가 없으면 매뉴얼을 참조하지 않은 일반 AI 답변을 생성합니다. 등록 문서가 있는데 색인이 없거나 손상되었으면 복구를 시도하고, 실패하면 서비스 오류로 알립니다.
 
-원본 문서는 Markdown(`.md`)으로 관리합니다. 매뉴얼 등록 화면이나 API에 파일 하나를 올리면 파일명에서 문서명을 만들고, 문서에 명시된 제조사·로봇 모델·매뉴얼 버전을 추출합니다. 이 정보를 각 청크에 붙여 JSONL 변환, PostgreSQL 저장과 Qdrant 색인을 처리합니다. 홈에서 채팅·매뉴얼 등록 화면으로 이동할 수 있습니다. 등록에는 AI API 키가 필요하지 않습니다. 채팅에서는 제공자를 선택하고 API 키를 연결한 뒤 모델과 해당 모델이 지원하는 추론 수준을 선택합니다. 환경변수나 `.env`에 등록한 키도 사용할 수 있습니다. 최근 대화는 PostgreSQL에 세션별로 보관하고 후속 질문의 맥락을 해석하는 데 사용합니다.
+원본 문서는 Markdown(`.md`)으로 관리합니다. 매뉴얼 등록 화면이나 API에 파일 하나를 올리면 파일명에서 문서명을 만들고, 문서에 명시된 제조사·로봇 모델·매뉴얼 버전을 추출합니다. 이 정보를 각 청크에 붙여 JSONL 변환, PostgreSQL 저장과 Qdrant 색인을 처리합니다. 화면 한 곳에서 채팅과 매뉴얼 등록을 모두 제공합니다. 등록에는 AI API 키가 필요하지 않습니다. 채팅에서는 제공자를 선택하고 API 키를 연결한 뒤 모델과 해당 모델이 지원하는 추론 수준을 선택합니다. 환경변수나 `.env`에 등록한 키도 사용할 수 있습니다. 최근 대화는 PostgreSQL에 세션별로 보관하고 후속 질문의 맥락을 해석하는 데 사용합니다.
 
 코드 작성·수정 시 [AGENTS.md](AGENTS.md)의 공통 규칙을 따릅니다. 헬퍼·래퍼 함수와 방어용 조기 반환을 최소화하고, 추가하거나 수정하는 클래스와 함수에는 역할을 설명하는 한국어 docstring을 작성합니다.
 
@@ -40,7 +42,7 @@ scripts\start_api.bat
 python -m scripts.run_server
 ```
 
-`requirements.txt`는 UI, 로컬 모델 추론과 OpenAI·Anthropic SDK 의존성을 포함합니다. 런타임 설치는 최초 준비용이며, 일반 서버 실행 때 이미 설치한 이미지를 다시 내려받거나 배포판을 다시 등록하지 않습니다.
+`requirements.txt`는 API·UI 서빙, 로컬 모델 추론과 OpenAI·Anthropic SDK 의존성을 포함합니다. 런타임 설치는 최초 준비용이며, 일반 서버 실행 때 이미 설치한 이미지를 다시 내려받거나 배포판을 다시 등록하지 않습니다.
 
 ## 설정 관리
 
@@ -50,6 +52,7 @@ python -m scripts.run_server
 | --- | --- |
 | 서버 주소·자동 재시작 | `server_url`, `server_reload` |
 | 메인 화면·API·문서·상태 경로 | `main_path`, `api_prefix`, `docs_path`, `health_path` |
+| React UI 빌드 결과 위치 | `ui_export_directory` |
 | Python 실행 파일 | `python_executable` |
 | 전용 WSL 배포판·명령·Docker 소켓 | `runtime_distribution`, `runtime_wsl_executable`, `runtime_docker_host` |
 | 런타임 설치·다운로드·이전 백업 경로 | `runtime_install_directory`, `runtime_download_directory`, `runtime_backup_directory` |
@@ -71,7 +74,7 @@ python -m scripts.run_server
 
 비밀값은 JSON에 넣지 않고 환경변수나 프로젝트 루트의 `.env`에 보관합니다. 사용하는 항목은 `DATABASE_PASSWORD`, `POSTGRES_ADMIN_PASSWORD`, `QDRANT_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, 기존 공통 키인 `LLM_API_KEY`이며, `.env`는 Git에 포함하지 않습니다. 같은 이름의 비밀 환경변수는 `.env`보다 우선합니다. 제공자별 키가 공통 키보다 우선하며, 공통 키는 `sk-ant-` 접두어이면 Claude, 그 외 `sk-` 접두어이면 OpenAI로 판별합니다. 접두어를 판별할 수 없으면 채팅 UI에서 제공자를 선택하고 키를 입력할 수 있습니다.
 
-제공자·모델·추론 수준은 채팅 UI 또는 질문 요청에서 선택하므로 JSON을 편집하거나 서버를 재시작할 필요가 없습니다. UI에 입력한 API 키는 현재 Streamlit 세션과 해당 API 요청에서만 사용하며 JSON·`.env`·대화 이력·로그·응답에 저장하거나 노출하지 않습니다. 환경변수나 `.env`의 등록 키를 바꾸었을 때는 서버를 다시 실행합니다.
+제공자·모델·추론 수준은 채팅 UI 또는 질문 요청에서 선택하므로 JSON을 편집하거나 서버를 재시작할 필요가 없습니다. UI에 입력한 API 키는 현재 브라우저 세션과 해당 API 요청에서만 사용하며 JSON·`.env`·대화 이력·로그·응답에 저장하거나 노출하지 않습니다. 환경변수나 `.env`의 등록 키를 바꾸었을 때는 서버를 다시 실행합니다.
 
 PostgreSQL 전체 접속 문자열은 저장하지 않습니다. JSON의 접속 정보와 `DATABASE_PASSWORD`를 합쳐 실행 시 구성합니다. 기존 `DATABASE_URL`의 비밀번호는 `DATABASE_PASSWORD`로 이전했고, 기존 비밀번호와 API 키 값은 유지합니다.
 
@@ -181,30 +184,33 @@ Qdrant에 문단·표 단위의 벡터를 저장할 때 각 포인트의 ID는 `
 
 ## 현재 API와 UI
 
-`app/main.py`가 JSON의 `main_path`에 Streamlit 앱을 연결하고, `ui/app.py`가 상단 탐색 메뉴로 홈·채팅·매뉴얼 등록 페이지를 구성합니다. 현재 설정은 `/`이므로 서버 주소로 접속하면 홈이 열립니다. 화면 경로를 바꾸면 홈 주소 끝에 `/`를 붙이며 채팅·매뉴얼 등록 주소도 해당 경로 아래에 놓입니다.
+`app/main.py`가 JSON의 `main_path`에 `ui_export_directory`의 UI 빌드 결과를 연결하고, [ui-next/](ui-next/)의 React 화면이 채팅·매뉴얼 등록·세션 관리를 한 화면에서 제공합니다. 현재 설정은 `/`이므로 서버 주소로 접속하면 채팅 화면이 열립니다. UI 빌드 결과가 없으면 `run_server`가 시작 전에 빌드를 안내하고 서버를 실행하지 않습니다.
 
 | 메서드 | 경로 | 동작 |
 | --- | --- | --- |
-| GET | `/` | 홈. 채팅·매뉴얼 등록으로 이동하는 링크 |
-| GET | `/chat` | 질문 입력과 매뉴얼 답변·출처 또는 일반 답변 확인 |
-| GET | `/manuals` | Markdown 파일 하나만 받는 매뉴얼 등록 화면 |
+| GET | `main_path` | 채팅·매뉴얼 등록·세션 관리를 제공하는 React 화면 |
 | GET | `health_path` | 서버 생존 확인. DB·모델 연결은 검사하지 않음 |
 | POST | `api_prefix` + `/manuals` | Markdown 파일을 JSONL로 변환하고 DB·검색 색인 완료 후 `201` 반환 |
 | GET | `api_prefix` + `/llm/providers` | 제공자 목록·등록 키 유무·초기 제공자 선택을 비밀값 없이 반환 |
 | POST | `api_prefix` + `/llm/models` | 선택한 제공자의 키로 모델과 제공자별 지원 옵션을 조회 |
 | POST | `api_prefix` + `/questions` | 매뉴얼 검색·답변 또는 매뉴얼 미등록 시 일반 답변 반환 |
+| POST | `api_prefix` + `/conversations` | 쿠키와 무관한 새 대화를 시작할 빈 세션 식별자를 `201`로 발급 |
+| GET | `api_prefix` + `/conversations` | 보관 기간이 남은 대화 세션을 최근 갱신 순으로 요약 반환 |
+| GET | `api_prefix` + `/conversations/{session_id}` | 한 세션의 원질문·독립 질문·답변 이력을 저장 순서대로 반환 |
+| DELETE | `api_prefix` + `/conversations/{session_id}` | 세션 이력을 삭제하고 `204` 반환 |
+| GET | `api_prefix` + `/equipment` | 게시된 검색 색인의 메타데이터에서 확인한 제조사·로봇 모델 목록 반환 |
 
-위 화면 경로는 `main_path`가 `/`인 현재 설정 기준입니다. 설정한 `docs_path`에서 API 요청 형식을 확인하고 **Try it out**으로 호출할 수 있습니다. 업로드 예시는 [manual.md](examples/manual.md), 질문 JSON 예시는 [question.json](examples/question.json)에 있습니다.
+위 화면 경로는 `main_path` 설정을 따릅니다. 설정한 `docs_path`에서 API 요청 형식을 확인하고 **Try it out**으로 호출할 수 있습니다. 업로드 예시는 [manual.md](examples/manual.md), 질문 JSON 예시는 [question.json](examples/question.json)에 있습니다.
 
-UI는 접속한 서버 주소로 API를 호출합니다. 채팅 화면에서 **AI 제공자 선택 → API 키 입력 → 연결 → 모델·추론 수준 선택 → 질문 보내기** 순서로 사용합니다. 등록된 키가 있으면 해당 제공자를 초기 선택하고, 키 입력란을 비워 두면 등록 키로 연결합니다. 키는 비밀번호 입력란으로 받습니다. 제공자나 입력 키를 바꾸면 이전 연결과 선택한 모델·추론 수준을 초기화하고 다시 연결합니다. 추론 수준의 **자동 (모델 기본값)**은 요청에서 해당 옵션을 생략하며, 지원하지 않는 모델에는 추론 수준 선택을 비활성화합니다. 일반 답변이면 등록된 매뉴얼 없이 생성한 답변임을 알립니다. 매뉴얼 등록 화면은 UTF-8 `.md` 파일 하나만 받으며 문서명·제조사·장비 모델·언어 입력란이 없습니다. 문서명은 확장자를 제외한 파일명으로 자동 생성합니다. API도 `multipart/form-data`의 `file` 필드만 사용하며, Markdown에 front matter가 필요하지 않습니다.
+UI는 접속한 서버 주소로 API를 호출합니다. 설정 모달의 **AI 연결 탭**에서 **AI 제공자 선택 → API 키 입력 → 연결 → 모델·추론 수준 선택** 순서로 연결한 뒤 질문을 보냅니다. 등록된 키가 있으면 해당 제공자에 등록 키 표시를 하고, 키 입력란을 비워 두면 등록 키로 연결합니다. 키는 비밀번호 입력란으로 받으며 이 브라우저 세션에서만 사용됩니다. 제공자나 입력 키를 바꾸면 이전 연결과 선택한 모델·추론 수준을 초기화하고 다시 연결합니다. 추론 수준의 **자동 (모델 기본값)**은 요청에서 해당 옵션을 생략하며, 지원하지 않는 모델에는 추론 수준 선택을 비활성화합니다. 일반 답변이면 등록된 매뉴얼 없이 생성한 답변임을 알립니다. **매뉴얼 등록 탭**은 UTF-8 `.md` 파일 하나만 받으며 문서명·제조사·장비 모델·언어 입력란이 없습니다. 문서명은 확장자를 제외한 파일명으로 자동 생성합니다. API도 `multipart/form-data`의 `file` 필드만 사용하며, Markdown에 front matter가 필요하지 않습니다.
 
-질문 요청은 필수 `question`과 선택 항목 `llm`을 받습니다. `{"question": "통신 설정에 필요한 파라미터를 알려줘."}`처럼 `llm`을 생략하면 등록 키로 제공자를 선택하고 조회한 첫 모델과 모델 기본 추론 수준을 사용합니다. Claude 모델 목록은 Sonnet을 먼저 보여 줍니다. `llm`을 지정하면 해당 질문의 후속 질문 재작성·입력 토큰 계산·근거 판단·답변 생성에 동일한 선택을 적용하며, 다른 사용자나 서버 전체의 설정을 바꾸지 않습니다. 요청 예시는 아래 AI 선택 절을 참고하세요.
+질문 요청은 필수 `question`과 선택 항목 `llm`, `session_id`를 받습니다. `{"question": "통신 설정에 필요한 파라미터를 알려줘."}`처럼 `llm`을 생략하면 등록 키로 제공자를 선택하고 조회한 첫 모델과 모델 기본 추론 수준을 사용합니다. Claude 모델 목록은 Sonnet을 먼저 보여 줍니다. `llm`을 지정하면 해당 질문의 후속 질문 재작성·입력 토큰 계산·근거 판단·답변 생성에 동일한 선택을 적용하며, 다른 사용자나 서버 전체의 설정을 바꾸지 않습니다. 요청 예시는 아래 AI 선택 절을 참고하세요.
 
-서버가 질문에서 제조사·로봇 모델과 명시한 매뉴얼 버전을 확인해 검색 조건을 정하며, 별도의 장비·버전 검색 조건과 검색 방식 지정 필드는 받지 않습니다. 응답의 `answer`는 답변, `answer_mode`는 `manual` 또는 `general`, `sources`는 `metadata`와 `chunk_index`를 포함한 실제 인용 매뉴얼 출처입니다. 청크 순서가 없는 기존 출처의 `chunk_index`는 `null`입니다. 일반 답변은 `answer_mode: "general"`, `sources: []`로 반환합니다. 매뉴얼이 등록되어 있으면 `manual` 방식으로 검색하며, 질문의 근거가 부족하다는 이유로 일반 답변을 생성하지 않습니다. 사용할 버전이나 상충하는 절차를 확인해야 할 때도 같은 답변 영역과 `answer` 필드에 확인 질문을 표시하고 관련 실제 출처를 함께 반환합니다.
+서버가 질문에서 제조사·로봇 모델과 명시한 매뉴얼 버전을 확인해 검색 조건을 정하며, 별도의 장비·버전 검색 조건과 검색 방식 지정 필드는 받지 않습니다. 응답의 `answer`는 답변, `answer_mode`는 `manual` 또는 `general`, `sources`는 `metadata`와 `chunk_index`를 포함한 실제 인용 매뉴얼 출처, `session_id`는 답변이 저장된 대화 세션 식별자입니다. 청크 순서가 없는 기존 출처의 `chunk_index`는 `null`입니다. 일반 답변은 `answer_mode: "general"`, `sources: []`로 반환합니다. 매뉴얼이 등록되어 있으면 `manual` 방식으로 검색하며, 질문의 근거가 부족하다는 이유로 일반 답변을 생성하지 않습니다. 사용할 버전이나 상충하는 절차를 확인해야 할 때도 같은 답변 영역과 `answer` 필드에 확인 질문을 표시하고 관련 실제 출처를 함께 반환합니다.
 
-대화 세션은 질문 API가 자동 발급하는 `llmrag_session` UUID 쿠키로 구분합니다. 쿠키는 `HttpOnly`, `SameSite=Lax`를 사용하고 경로는 `api_prefix` + `/questions`이며, HTTPS 요청에서는 `Secure`를 적용합니다. 쿠키의 `Max-Age`는 `conversation_ttl_seconds`를 따릅니다. 채팅 UI는 이 쿠키를 보이지 않는 Streamlit 세션 상태에 보관해 화면 재실행 후에도 다음 API 요청에 전달합니다. 별도의 세션 입력란이나 질문 JSON 필드는 추가하지 않습니다. API를 직접 호출할 때도 응답 쿠키를 보관해 다음 요청에 보내야 대화가 이어집니다.
+대화 세션은 질문 API가 자동 발급하는 `llmrag_session` UUID 쿠키로 구분합니다. 쿠키는 `HttpOnly`, `SameSite=Lax`를 사용하고 경로는 `api_prefix` + `/questions`이며, HTTPS 요청에서는 `Secure`를 적용합니다. 쿠키의 `Max-Age`는 `conversation_ttl_seconds`를 따릅니다. 쿠키는 읽을 수 없는 클라이언트를 위해 질문 본문에도 선택적 `session_id`를 받으며, 본문 식별자가 쿠키보다 우선하고 응답 본문의 `session_id`와 갱신된 쿠키에 동일하게 반영합니다. UI는 세션마다 서버 세션 식별자를 묶어 본문으로 전달하므로 사이드바의 세션 전환·삭제가 서버 대화와 동기화됩니다. API를 직접 호출할 때는 쿠키를 보관하거나 본문에 `session_id`를 지정해야 대화가 이어집니다.
 
-최근 대화는 서버의 `conversation_sessions`에 저장하므로 같은 유효 쿠키로 요청하면 서버 재시작 후에도 이어집니다. 새 브라우저에서 접속하거나 쿠키가 사라지면 별도 대화로 시작합니다. 유효 시간은 마지막으로 답변을 성공적으로 저장한 시점부터 계산하며, 만료된 이력은 요청 처리 중 정리합니다. 알 수 없거나 만료된 세션 쿠키는 새 UUID로 바꾸어 이전 맥락 없이 시작합니다.
+최근 대화는 서버의 `conversation_sessions`에 저장하므로 같은 유효 쿠키나 본문 식별자로 요청하면 서버 재시작 후에도 이어집니다. 새 브라우저에서 접속하거나 쿠키가 사라지면 별도 대화로 시작합니다. 유효 시간은 마지막으로 답변을 성공적으로 저장한 시점부터 계산하며, 만료된 이력은 요청 처리 중 정리합니다. 알 수 없거나 만료된 세션은 새 UUID로 바꾸어 이전 맥락 없이 시작합니다. `GET api_prefix/conversations`는 보관 기간이 남은 세션을 `session_id`, `title`(첫 질문), `turn_count`, `updated_at`로 요약해 최근 갱신 순으로 반환하고, `GET`·`DELETE api_prefix/conversations/{session_id}`로 이력 조회와 삭제를 처리합니다. 없거나 만료된 세션을 조회·삭제하면 `404`를 반환합니다.
 
 | 상태 | 의미 |
 | --- | --- |
@@ -294,7 +300,7 @@ python -m scripts.import_documents --allow-partial
 ## Markdown 원본과 JSONL 등록
 
 1. 복사한 원문을 UTF-8 `.md` 파일로 저장합니다. 제목은 `#`, `##` 등으로, 표는 Markdown 표로 정리합니다.
-2. 상단 메뉴에서 매뉴얼 등록으로 이동해 파일을 선택하고 등록 버튼을 누릅니다. API로 호출할 때는 `api_prefix` + `/manuals`에 `multipart/form-data`의 `file` 하나만 전달합니다. 파일명에서 문서명을 만들므로 별도 문서 정보는 입력하지 않습니다.
+2. UI의 설정 모달에서 **매뉴얼 등록 탭**으로 이동해 파일을 선택하면 등록이 진행됩니다. API로 호출할 때는 `api_prefix` + `/manuals`에 `multipart/form-data`의 `file` 하나만 전달합니다. 파일명에서 문서명을 만들므로 별도 문서 정보는 입력하지 않습니다.
 3. 서버가 제조사·로봇 모델·매뉴얼 버전을 추출하고, 제목 경로·줄 범위·페이지 표식을 기록하면서 문단·표·코드·목록 단위로 나눕니다. 같은 절과 페이지의 연속 문단을 함께 처리해 짧은 문장에도 문맥을 보존합니다. 긴 본문과 코드는 한도에 맞게 나누고, 나눈 표에는 헤더를 반복합니다.
 4. 추출한 `metadata`를 각 청크에 붙여 원본 `source.md`와 청크별 `chunks.jsonl`을 보관하고 PostgreSQL에 문서·본문을 저장합니다. 로컬 임베딩을 생성해 Qdrant에 같은 청크 정보를 배치로 색인합니다.
 5. 모두 완료되면 `201`과 `manual_id`, `page_count`, `chunk_count`, `source_path`, `jsonl_path`, `metadata`를 반환합니다. 이후 채팅 화면에서 질문하면 등록한 매뉴얼을 포함해 검색합니다.
@@ -486,7 +492,7 @@ AGENTS.md
 config/settings.json    # 비밀값이 아닌 실행 설정
 compose.yaml            # JSON 설정을 전달받는 PostgreSQL 구성
 app/
-  main.py               # FastAPI·Streamlit 구성
+  main.py               # FastAPI 구성과 UI 빌드 결과 서빙
   core/config.py        # JSON 검증과 비밀 설정 로딩
   core/runtime.py       # 전용 WSL·Docker 실행과 Compose 환경 전달
   api/routes.py
@@ -506,11 +512,7 @@ app/
     markdown.py
     rag.py
     search_models.py
-ui/
-  app.py                # 상단 탐색 메뉴와 페이지 실행
-  home.py               # 홈과 화면 이동 링크
-  chat.py               # 제공자·키 연결·모델 선택과 질문·답변
-  manuals.py            # Markdown 파일 등록
+ui-next/                # React UI 소스(Next.js), node_modules·.next·out은 Git 제외
 examples/
   manual.md
   question.json
@@ -543,17 +545,14 @@ tests/
   test_keyword_search.py
   test_llm.py
   test_llm_http.py
-  test_llm_ui.py
   test_manual_metadata.py
   test_manuals.py
   test_markdown.py
   test_openai_provider.py
   test_rag.py
   test_search_models.py
-  test_web.py
 .env                    # 비밀값, Git 제외
 requirements.txt
-requirements-ui.txt
 requirements-inference.txt
 requirements-model-download.txt
 ```
@@ -562,7 +561,7 @@ requirements-model-download.txt
 
 ## 코드 검증
 
-설정 테스트는 임시 JSON과 가짜 키를 사용합니다. 런타임 설치 테스트는 모의 다운로드·WSL 명령으로 체크섬 불일치 거부, 기존 배포판과 설치 폴더 보존, 해당 배포판에 한정한 기동을 검증합니다. 런타임 테스트는 저장소 준비 순서와 비밀값의 환경 전달을 확인합니다. 제공자 테스트는 모델 조회·지원 옵션·요청 구성·오류 처리를, LLM HTTP 테스트는 질문별 선택·자동 선택·잘못된 모델과 옵션·키 비노출을 검증합니다. Streamlit 테스트는 제공자·키 연결·모델·추론 수준 선택과 질문 요청 전달, 제공자·키 변경 시 연결 초기화를 확인합니다. 명시된 문서 메타데이터의 추출·미확인 처리, Markdown 분할과 임시 파일의 MD·JSONL 보관도 확인합니다. 장비 식별 테스트는 메모리 Qdrant로 등록 이름의 경계 일치, 목록의 페이지 조회와 메타데이터 필터의 미확인 문서 보존을 확인합니다. 모델·DB·AI는 모의 객체로 대체해 파일만 받는 등록, 실패 처리, 자동 검색의 한도·출처와 일반 답변 분기를 검증합니다. 통합 서버는 임시 포트에서 HTTP·WebSocket, 화면 이동과 파일 업로드를 확인합니다. 테스트는 실제 유료 AI API를 호출하지 않으며, 실제 문서에 대한 답변 품질 검증은 별도로 필요합니다.
+설정 테스트는 임시 JSON과 가짜 키를 사용합니다. 런타임 설치 테스트는 모의 다운로드·WSL 명령으로 체크섬 불일치 거부, 기존 배포판과 설치 폴더 보존, 해당 배포판에 한정한 기동을 검증합니다. 런타임 테스트는 저장소 준비 순서, UI 빌드 결과가 없을 때의 기동 중단과 비밀값의 환경 전달을 확인합니다. 제공자 테스트는 모델 조회·지원 옵션·요청 구성·오류 처리를, LLM HTTP 테스트는 질문별 선택·자동 선택·잘못된 모델과 옵션·키 비노출을 검증합니다. 대화 테스트는 세션 격리·후속 질문 보완·본문 세션 식별자 우선과 목록·조회·삭제의 보관 규칙·404 처리를 확인합니다. 명시된 문서 메타데이터의 추출·미확인 처리, Markdown 분할과 임시 파일의 MD·JSONL 보관도 확인합니다. 장비 식별 테스트는 메모리 Qdrant로 등록 이름의 경계 일치, 목록의 페이지 조회, 게시 세대 카탈로그 수집과 메타데이터 필터의 미확인 문서 보존을 확인합니다. 모델·DB·AI는 모의 객체로 대체해 파일만 받는 등록, 실패 처리, 자동 검색의 한도·출처와 일반 답변 분기를 검증합니다. React UI의 연결·질문 흐름은 빌드와 수동 확인으로 검증합니다. 테스트는 실제 유료 AI API를 호출하지 않으며, 실제 문서에 대한 답변 품질 검증은 별도로 필요합니다.
 
 ```cmd
 python -m unittest discover -s tests -v

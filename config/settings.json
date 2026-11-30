@@ -8,6 +8,7 @@
   "api_prefix": "/api/v1",
   "docs_path": "/docs",
   "health_path": "/health",
+  "ui_export_directory": "ui-next/out",
   "runtime_distribution": "LLMRAG-Runtime",
   "runtime_install_directory": "data/runtime/wsl",
   "runtime_download_directory": "data/runtime/downloads",

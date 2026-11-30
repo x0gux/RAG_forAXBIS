@@ -3,6 +3,7 @@
 import subprocess
 
 from contextlib import closing
+from pathlib import Path
 
 import httpx
 from qdrant_client import QdrantClient
@@ -32,6 +33,10 @@ def main() -> None:
                 timeout=config.qdrant_timeout,
             )) as client:
                 client.get_collections()
+            if not Path(config.ui_export_directory).is_dir():
+                raise RuntimeError(
+                    "React UI 빌드 결과가 없습니다. ui-next에서 npm install과 npm run build를 실행해 주세요."
+                )
             server_url = str(config.server_url).rstrip("/")
             print(f"Main: {server_url}{config.main_path.rstrip('/')}/", flush=True)
             print(f"API docs: {server_url}{config.docs_path}", flush=True)

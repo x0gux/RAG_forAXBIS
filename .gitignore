@@ -11,3 +11,7 @@ models/
 *.log
 .idea/
 .vscode/
+ui-next/node_modules/
+ui-next/.next/
+ui-next/out/
+ui-next/*.tsbuildinfo

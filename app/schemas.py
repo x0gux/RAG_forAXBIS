@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Annotated, Literal
 from uuid import UUID
@@ -68,6 +69,13 @@ class ManualMetadata(ApiModel):
                 unique_values.append(value)
                 seen.add(key)
         return unique_values
+
+
+class EquipmentCatalogResponse(ApiModel):
+    """등록 문서의 메타데이터에서 확인한 제조사·로봇 모델 목록을 담는다."""
+
+    manufacturers: list[str] = Field(default_factory=list)
+    robot_models: list[str] = Field(default_factory=list)
 
 
 class ManualCreateResponse(ApiModel):
@@ -183,6 +191,10 @@ class QuestionRequest(ApiModel):
 
     question: str = Field(min_length=1, description="사용자 질문")
     llm: LLMSelection | None = None
+    session_id: UUID | None = Field(
+        default=None,
+        description="이어갈 대화 세션 식별자. 쿠키 세션보다 우선하며 없으면 새로 만든다",
+    )
 
 
 class Source(ApiModel):
@@ -264,6 +276,10 @@ class QuestionResponse(ApiModel):
     answer: str
     answer_mode: Literal["manual", "general"]
     sources: list[Source]
+    session_id: UUID | None = Field(
+        default=None,
+        description="답변이 저장된 대화 세션 식별자. 질문 API는 항상 채워 반환한다",
+    )
 
 
 class ConversationTurn(ApiModel):
@@ -273,6 +289,35 @@ class ConversationTurn(ApiModel):
     resolved_question: str = Field(min_length=1)
     answer: str = Field(min_length=1)
     source_metadata: list[ManualMetadata] = Field(default_factory=list)
+
+
+class ConversationSummary(ApiModel):
+    """대화 목록에 표시할 세션 요약을 담는다."""
+
+    session_id: UUID
+    title: str = Field(min_length=1, description="첫 질문을 그대로 사용한 세션 제목")
+    turn_count: int = Field(ge=1)
+    updated_at: datetime
+
+
+class ConversationCreateResponse(ApiModel):
+    """새로 만든 빈 대화 세션의 식별자를 담는다."""
+
+    session_id: UUID
+
+
+class ConversationListResponse(ApiModel):
+    """보관 기간이 남은 대화 세션의 요약 목록을 담는다."""
+
+    conversations: list[ConversationSummary]
+
+
+class ConversationDetailResponse(ApiModel):
+    """한 대화 세션의 전체 이력을 담는다."""
+
+    session_id: UUID
+    title: str = Field(min_length=1, description="첫 질문을 그대로 사용한 세션 제목")
+    turns: list[ConversationTurn] = Field(min_length=1)
 
 
 class LLMMessage(ApiModel):

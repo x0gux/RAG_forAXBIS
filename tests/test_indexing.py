@@ -314,5 +314,45 @@ class IndexRecoveryTests(unittest.TestCase):
         self.assertFalse(any("INSERT INTO manual_index_state" in call.args[0] for call in self.connection.execute.call_args_list))
 
 
+class ActiveCollectionTests(unittest.TestCase):
+    """게시된 검색 세대 이름을 잠금 없이 읽는지 확인한다."""
+
+    def setUp(self) -> None:
+        """가짜 DB 트랜잭션과 실행 설정을 준비한다."""
+        self.config = Settings(
+            _env_file=None, database_password="offline-index-database-key",
+            qdrant_url="https://index.invalid", qdrant_collection="offline-manual-index",
+        )
+        self.connection = MagicMock()
+        self.connection.__enter__.return_value = self.connection
+        self.connect = self.enterContext(
+            patch.object(indexing.psycopg, "connect", return_value=self.connection),
+        )
+
+    def test_returns_published_generation_name(self) -> None:
+        """색인 상태 테이블에서 게시된 컬렉션 이름과 상태 키를 조회한다."""
+        self.connection.execute.return_value.fetchone.return_value = ("offline-manual-index__gen-1",)
+        self.assertEqual(
+            indexing.active_collection(config=self.config), "offline-manual-index__gen-1",
+        )
+        query, params = self.connection.execute.call_args.args
+        self.assertIn("manual_index_state", query)
+        self.assertIn("collection_key", query)
+        self.assertEqual(params[0], indexing.index_key(self.config))
+
+    def test_returns_none_before_first_publication(self) -> None:
+        """아직 게시된 세대가 없으면 이름 대신 없음을 반환한다."""
+        self.connection.execute.return_value.fetchone.return_value = None
+        self.assertIsNone(indexing.active_collection(config=self.config))
+
+    def test_database_failure_is_not_hidden(self) -> None:
+        """DB 실패를 내부 접속 문자열 노출 없이 검색 오류로 전달한다."""
+        self.connect.side_effect = psycopg.OperationalError("private-index-dsn")
+        with self.assertRaises(SearchServiceError) as raised:
+            indexing.active_collection(config=self.config)
+        self.assertNotIn("private-index-dsn", str(raised.exception))
+        self.assertTrue(raised.exception.__suppress_context__)
+
+
 if __name__ == "__main__":
     unittest.main()

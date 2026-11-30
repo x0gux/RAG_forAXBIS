@@ -25,6 +25,10 @@ class ConversationServiceError(RuntimeError):
     """대화 세션이나 성공한 질문·답변을 저장하지 못했음을 알린다."""
 
 
+class ConversationNotFoundError(ValueError):
+    """요청한 대화 세션이 없거나 보관 기간이 지났음을 알린다."""
+
+
 class RAGInputTooLargeError(ValueError):
     """질문의 필수 입력이 설정한 토큰 한도를 초과했음을 알린다."""
 

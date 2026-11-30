@@ -4,16 +4,18 @@ import re
 
 from pydantic import ValidationError
 from qdrant_client import QdrantClient, models
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from app.core.config import Settings, settings
-from app.schemas import ManualMetadata
+from app.schemas import EquipmentCatalogResponse, ManualMetadata
 from app.services import SearchServiceError
+from app.services.indexing import active_collection
 
 
-def identify_equipment(
-    question: str, client: QdrantClient, collection: str, *, config: Settings = settings,
+def _collect_metadata(
+    client: QdrantClient, collection: str, *, config: Settings = settings,
 ) -> dict[str, list[str]]:
-    """등록된 제조사·모델 표기를 모두 확인하고 질문에 명시된 장비 정보만 반환한다."""
+    """검색 색인의 모든 청크를 페이징으로 읽어 등록된 제조사·모델 표기를 모은다."""
     catalog: dict[str, list[str]] = {"manufacturers": [], "robot_models": []}
     offset = None
     while True:
@@ -35,6 +37,14 @@ def identify_equipment(
                         values.append(value)
         if offset is None:
             break
+    return catalog
+
+
+def identify_equipment(
+    question: str, client: QdrantClient, collection: str, *, config: Settings = settings,
+) -> dict[str, list[str]]:
+    """등록된 제조사·모델 표기를 모두 확인하고 질문에 명시된 장비 정보만 반환한다."""
+    catalog = _collect_metadata(client, collection, config=config)
     matched = {}
     for field, values in catalog.items():
         # 영문·숫자 식별자의 일부는 제외하면서 뒤에 붙는 한국어 조사는 허용한다.
@@ -58,3 +68,25 @@ def equipment_filter(target: dict[str, list[str]]) -> models.Filter | None:
             ]))
     result = models.Filter(must=conditions) if conditions else None
     return result
+
+
+def list_equipment(*, config: Settings = settings) -> EquipmentCatalogResponse:
+    """게시된 검색 세대의 메타데이터에서 제조사·로봇 모델 카탈로그를 수집한다."""
+    collection = active_collection(config=config)
+    if collection is None:
+        # 아직 색인을 만든 적이 없으면 등록 장비가 없는 것과 같다.
+        return EquipmentCatalogResponse()
+    client = QdrantClient(
+        url=str(config.qdrant_url),
+        api_key=config.qdrant_api_key.get_secret_value() if config.qdrant_api_key else None,
+        timeout=config.qdrant_timeout,
+    )
+    try:
+        if not client.collection_exists(collection_name=collection):
+            return EquipmentCatalogResponse()
+        catalog = _collect_metadata(client, collection, config=config)
+    except (UnexpectedResponse, ResponseHandlingException):
+        raise SearchServiceError("Qdrant 검색에 실패했습니다. 연결 설정과 컬렉션을 확인해 주세요.") from None
+    finally:
+        client.close()
+    return EquipmentCatalogResponse(**catalog)

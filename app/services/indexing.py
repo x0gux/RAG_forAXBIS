@@ -215,3 +215,21 @@ def ensure_index(
     ):
         raise SearchServiceError("검색 색인을 확인하거나 복구하지 못했습니다. 원본·DB·벡터 저장소와 모델 설정을 확인해 주세요.") from None
     return collection, manual_ids
+
+
+def active_collection(*, config: Settings = settings) -> str | None:
+    """SQL에 게시된 현재 검색 세대 컬렉션 이름을 잠금 없이 확인한다."""
+    if config.database_password is None:
+        raise SearchServiceError("검색 색인 확인에 필요한 DATABASE_PASSWORD를 .env에 설정해 주세요.")
+    try:
+        with psycopg.connect(
+            config.database_url.get_secret_value(), connect_timeout=config.database_connect_timeout,
+        ) as connection:
+            row = connection.execute(
+                "SELECT active_collection FROM manual_index_state WHERE collection_key = %s",
+                (index_key(config),),
+            ).fetchone()
+    except psycopg.Error:
+        raise SearchServiceError("검색 색인 상태를 읽지 못했습니다. PostgreSQL 연결과 색인 상태 테이블을 확인해 주세요.") from None
+    # 게시 전환은 원자적이므로 잠금 없이 읽어도 이전·새 세대 모두 유효한 이름이다.
+    return row[0] if row else None

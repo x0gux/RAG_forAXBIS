@@ -6,14 +6,16 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from qdrant_client import QdrantClient, models
+from qdrant_client.http.exceptions import ResponseHandlingException
 
 with (
     patch("pydantic_settings.sources.DotEnvSettingsSource._read_env_files", return_value={}),
     patch.dict(os.environ, {"LLM_API_KEY": "offline-equipment-key"}),
 ):
     from app.core.config import Settings
+    from app.schemas import EquipmentCatalogResponse
     from app.services import SearchServiceError
-    from app.services.equipment import equipment_filter, identify_equipment
+    from app.services.equipment import equipment_filter, identify_equipment, list_equipment
 
 
 class EquipmentIdentificationTests(unittest.TestCase):
@@ -127,6 +129,72 @@ class EquipmentIdentificationTests(unittest.TestCase):
             collection_name=self.collection, scroll_filter=equipment_filter(target), limit=10,
         )
         self.assertEqual({point.id for point in points}, {1, 4, 5, 6, 8})
+
+
+class EquipmentCatalogTests(unittest.TestCase):
+    """게시된 검색 세대에서 제조사·모델 카탈로그를 수집하는지 확인한다."""
+
+    def setUp(self) -> None:
+        """메모리 컬렉션과 게시 세대·클라이언트 대역을 준비한다."""
+        self.config = Settings(_env_file=None, rag_catalog_batch_size=2)
+        self.client = QdrantClient(":memory:")
+        self.addCleanup(self.client.close)
+        self.collection = "offline-catalog-fixture"
+        self.client.create_collection(
+            self.collection, vectors_config=models.VectorParams(size=2, distance=models.Distance.COSINE),
+        )
+        payloads = [
+            {"metadata": {"manufacturers": ["Offline Robotics"], "robot_models": ["R-10"], "manual_versions": ["2.1"]}},
+            {"metadata": {"manufacturers": ["Offline Robotics"], "robot_models": ["R-100"]}},
+            {"metadata": {"manufacturers": ["Other Robotics"], "robot_models": ["R-10"]}},
+            {"metadata": {"manufacturers": [], "robot_models": []}},
+            {"title": "Legacy manual without metadata"},
+        ]
+        self.client.upsert(
+            self.collection,
+            points=[
+                models.PointStruct(id=index, vector=[1.0, 0.0], payload=payload)
+                for index, payload in enumerate(payloads, start=1)
+            ],
+        )
+        self.active = self.enterContext(
+            patch("app.services.equipment.active_collection", return_value=self.collection),
+        )
+        # list_equipment는 설정으로 자체 클라이언트를 만들므로 메모리 클라이언트를 주입한다.
+        self.client_factory = self.enterContext(
+            patch("app.services.equipment.QdrantClient", return_value=self.client),
+        )
+
+    def test_catalog_collects_distinct_values_across_pages(self) -> None:
+        """여러 페이지의 메타데이터에서 중복 없이 처음 확인한 표기 순서를 유지한다."""
+        result = list_equipment(config=self.config)
+        self.assertEqual(result, EquipmentCatalogResponse(
+            manufacturers=["Offline Robotics", "Other Robotics"],
+            robot_models=["R-10", "R-100"],
+        ))
+        calls = self.client_factory.call_args
+        self.assertEqual(calls.kwargs["timeout"], self.config.qdrant_timeout)
+
+    def test_without_published_collection_returns_empty_catalog(self) -> None:
+        """게시된 세대가 없으면 조회 없이 빈 카탈로그를 반환한다."""
+        self.active.return_value = None
+        self.assertEqual(list_equipment(config=self.config), EquipmentCatalogResponse())
+        self.client_factory.assert_not_called()
+
+    def test_missing_physical_collection_returns_empty_catalog(self) -> None:
+        """게시 이름의 물리 컬렉션이 없으면 빈 카탈로그를 반환한다."""
+        self.active.return_value = "offline-catalog-fixture__missing-generation"
+        self.assertEqual(list_equipment(config=self.config), EquipmentCatalogResponse())
+
+    def test_catalog_failure_is_not_hidden(self) -> None:
+        """벡터 저장소 조회 실패를 빈 카탈로그로 숨기지 않고 전달한다."""
+        self.client_factory.return_value = MagicMock(
+            collection_exists=MagicMock(side_effect=ResponseHandlingException(
+                RuntimeError("offline catalog failure"),
+            )),
+        )
+        with self.assertRaises(SearchServiceError):
+            list_equipment(config=self.config)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 from contextlib import nullcontext
 import os
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import MagicMock, Mock, call, patch
 
@@ -207,16 +208,19 @@ class RuntimeTests(unittest.TestCase):
         ):
             calls.attach_mock(operation, name)
         calls.attach_mock(search.get_collections, "search_ready")
-        with (
-            patch.object(run_server, "settings", self.config),
-            patch.object(run_server, "running_runtime", runtime_factory),
-            patch.object(run_server, "initialize_database", database),
-            patch.object(run_server, "run_compose", compose),
-            patch.object(run_server.subprocess, "run", migration),
-            patch.object(run_server, "QdrantClient", search_factory),
-            patch.object(run_server.uvicorn, "run", serve),
-        ):
-            run_server.main()
+        # UI 빌드 결과는 실제 폴더로 준비 상태만 충족한다.
+        with tempfile.TemporaryDirectory(prefix="llmrag-runtime-ui-") as ui_directory:
+            self.config.ui_export_directory = ui_directory
+            with (
+                patch.object(run_server, "settings", self.config),
+                patch.object(run_server, "running_runtime", runtime_factory),
+                patch.object(run_server, "initialize_database", database),
+                patch.object(run_server, "run_compose", compose),
+                patch.object(run_server.subprocess, "run", migration),
+                patch.object(run_server, "QdrantClient", search_factory),
+                patch.object(run_server.uvicorn, "run", serve),
+            ):
+                run_server.main()
         names = [call[0] for call in calls.mock_calls]
         order = [names.index(name) for name in (
             "runtime", "database", "compose", "migration", "search", "search_ready", "serve",
