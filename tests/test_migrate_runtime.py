@@ -1,13 +1,14 @@
 """실제 컨테이너나 비밀값 없이 DB 이전의 백업 무결성·덮어쓰기 방지·롤백을 검증한다."""
 
-from contextlib import nullcontext
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from contextlib import nullcontext
+from datetime import datetime, timezone
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import httpx
@@ -111,7 +112,7 @@ class RuntimeMigrationTests(unittest.TestCase):
         stops = [arguments for arguments in self.calls if "stop" in arguments]
         self.assertEqual(len(stops), 1)
         self.assertEqual(stops[0][-2:], ["source-sql", "source-vector"])
-        self.assertEqual([arguments for arguments in self.calls if "start" in arguments][0][-2:], ["source-sql", "source-vector"])
+        self.assertEqual(next(arguments for arguments in self.calls if "start" in arguments)[-2:], ["source-sql", "source-vector"])
         archives = [arguments for arguments in self.calls if "run" in arguments]
         self.assertEqual(len(archives), 2)
         for arguments in archives:
@@ -140,10 +141,17 @@ class RuntimeMigrationTests(unittest.TestCase):
 
     def test_qdrant_sigterm_does_not_hide_oom_running_or_forced_shutdown(self) -> None:
         """Qdrant의 143 허용이 OOM·실행 중 상태·강제 종료까지 허용하지 않도록 한다."""
-        for changed in ({"oom_killed": True}, {"running": True}, {"exit_code": 137}):
+        for index, changed in enumerate(({"oom_killed": True}, {"running": True}, {"exit_code": 137})):
             self.calls.clear()
             self.shutdown_states["qdrant"] = {"exit_code": 143, "running": False, "oom_killed": False, **changed}
-            with self.subTest(changed=changed), self.assertRaisesRegex(RuntimeError, "정상 종료"):
+            with (
+                # 반복마다 다른 백업 디렉터리 이름을 쓰도록 시계를 고정한다. Windows 시계 해상도가
+                # 거칠어 모의 처리가 같은 틱 안에 끝나면 같은 이름 충돌로 불안정해진다.
+                patch.object(migration, "datetime") as fake_clock,
+                self.subTest(changed=changed),
+                self.assertRaisesRegex(RuntimeError, "정상 종료"),
+            ):
+                fake_clock.now.return_value = datetime(2026, 12, 3, 0, 0, 0, index + 1, tzinfo=timezone.utc)
                 migration.backup_source(config=self.config)
             self.assertFalse(any("save" in arguments for arguments in self.calls))
             self.assertTrue(any("start" in arguments for arguments in self.calls))

@@ -2,8 +2,8 @@
 
 import os
 import unittest
-from uuid import UUID
 from unittest.mock import patch
+from uuid import UUID
 
 with (
     patch("pydantic_settings.sources.DotEnvSettingsSource._read_env_files", return_value={}),
@@ -218,9 +218,8 @@ class MarkdownSplitTests(unittest.TestCase):
             "| A | B |\n| --- | --- |\n| " + "x" * 80 + " | 1 |",
         ]
         for markdown in documents:
-            with self.subTest(markdown=markdown[:15]):
-                with self.assertRaises(ManualInputError):
-                    split_markdown(self.payload.model_copy(update={"markdown": markdown}), self.manual_id, config=config)
+            with self.subTest(markdown=markdown[:15]), self.assertRaises(ManualInputError):
+                split_markdown(self.payload.model_copy(update={"markdown": markdown}), self.manual_id, config=config)
 
     def test_long_code_preserves_every_character_and_source_lines(self) -> None:
         """긴 코드와 들여쓴 도움말을 글자·토큰 한도 안에서 누락 없이 나눈다."""
@@ -243,19 +242,17 @@ class MarkdownSplitTests(unittest.TestCase):
         documents = ["설정", "```\nx\n```", "| A |\n| --- |\n| x |"]
         config = self.config.model_copy(update={"embedding_max_length": 2})
         for markdown in documents:
-            with self.subTest(markdown=markdown):
-                with self.assertRaises(ManualInputError):
-                    split_markdown(
-                        self.payload.model_copy(update={"markdown": markdown}), self.manual_id,
-                        config=config, token_counter=self.byte_token_count,
-                    )
+            with self.subTest(markdown=markdown), self.assertRaises(ManualInputError):
+                split_markdown(
+                    self.payload.model_copy(update={"markdown": markdown}), self.manual_id,
+                    config=config, token_counter=self.byte_token_count,
+                )
 
     def test_heading_only_document_and_invalid_page_number_are_rejected(self) -> None:
         """본문이 없는 문서와 잘못된 명시 페이지 번호를 등록하지 않는다."""
         for markdown in ("# Heading\n\n---\n", "<!-- page: 0 -->\n\nBody"):
-            with self.subTest(markdown=markdown):
-                with self.assertRaises(ManualInputError):
-                    split_markdown(self.payload.model_copy(update={"markdown": markdown}), self.manual_id)
+            with self.subTest(markdown=markdown), self.assertRaises(ManualInputError):
+                split_markdown(self.payload.model_copy(update={"markdown": markdown}), self.manual_id)
 
 
 if __name__ == "__main__":

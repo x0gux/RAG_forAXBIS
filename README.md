@@ -16,6 +16,7 @@
 
 ```cmd
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m scripts.install_runtime
 ```
 
@@ -565,6 +566,7 @@ tests/
   test_search_models.py
 .env                    # 비밀값, Git 제외
 requirements.txt
+requirements-dev.txt
 requirements-inference.txt
 requirements-model-download.txt
 ```
@@ -575,7 +577,10 @@ requirements-model-download.txt
 
 설정 테스트는 임시 JSON과 가짜 키를 사용합니다. 런타임 설치 테스트는 모의 다운로드·WSL 명령으로 체크섬 불일치 거부, 기존 배포판과 설치 폴더 보존, 해당 배포판에 한정한 기동을 검증합니다. 런타임 테스트는 저장소 준비 순서, UI 빌드 결과가 없을 때의 기동 중단과 비밀값의 환경 전달을 확인합니다. 제공자 테스트는 모델 조회·지원 옵션·요청 구성·오류 처리를, LLM HTTP 테스트는 질문별 선택·자동 선택·잘못된 모델과 옵션·키 비노출을 검증합니다. 대화 테스트는 세션 격리·후속 질문 보완·본문 세션 식별자 우선과 목록·조회·삭제의 보관 규칙·404 처리를 확인합니다. 명시된 문서 메타데이터의 추출·미확인 처리, Markdown 분할과 임시 파일의 MD·JSONL 보관도 확인합니다. 장비 식별 테스트는 메모리 Qdrant로 등록 이름의 경계 일치, 목록의 페이지 조회, 게시 세대 카탈로그 수집과 메타데이터 필터의 미확인 문서 보존을 확인합니다. 모델·DB·AI는 모의 객체로 대체해 파일만 받는 등록, 실패 처리, 자동 검색의 한도·출처와 일반 답변 분기를 검증합니다. React UI의 연결·질문 흐름은 빌드와 수동 확인으로 검증합니다. 테스트는 실제 유료 AI API를 호출하지 않으며, 실제 문서에 대한 답변 품질 검증은 별도로 필요합니다.
 
+정적 검사는 [ruff](https://docs.astral.sh/ruff/)로 수행하며 규칙은 `pyproject.toml`의 `[tool.ruff]`에서 관리합니다.
+
 ```cmd
+python -m ruff check .
 python -m unittest discover -s tests -v
 ```
 

@@ -1,7 +1,7 @@
 """변환한 Markdown의 JSONL을 먼저 검증하고 현재 문서만 일괄 등록한다."""
 
-from contextlib import closing
 import hashlib
+from contextlib import closing
 from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid5
 

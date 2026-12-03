@@ -2,9 +2,9 @@
 
 import json
 import os
+import unittest
 from datetime import datetime, timezone
 from typing import Any
-import unittest
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 
@@ -21,12 +21,22 @@ with (
 ):
     from app.core.config import Settings
     from app.schemas import (
-        AnthropicSelection, ConversationTurn, LLMResponse, ManualMetadata, QuestionRequest, QuestionResponse, Source,
+        AnthropicSelection,
+        ConversationTurn,
+        LLMResponse,
+        ManualMetadata,
+        QuestionRequest,
+        QuestionResponse,
+        Source,
     )
     from app.services import (
-        ConversationNotFoundError, ConversationServiceError, LLMServiceError, RAGInputTooLargeError, SearchServiceError,
+        ConversationNotFoundError,
+        ConversationServiceError,
+        LLMServiceError,
+        RAGInputTooLargeError,
+        SearchServiceError,
+        conversations,
     )
-    from app.services import conversations
 
 
 class ConversationServiceTests(unittest.TestCase):

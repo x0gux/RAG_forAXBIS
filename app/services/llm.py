@@ -6,21 +6,37 @@ from pydantic import Field, TypeAdapter, ValidationError
 
 from app.core.config import Settings, settings
 from app.schemas import (
-    GeminiSelection, LLMModelsResponse, LLMProviderCredentials, LLMProviderOption,
-    LLMProvidersResponse, LLMRequest, LLMResponse, LLMSelection, NvidiaSelection, OpenAISelection,
+    GeminiSelection,
+    LLMModelsResponse,
+    LLMProviderCredentials,
+    LLMProviderOption,
+    LLMProvidersResponse,
+    LLMRequest,
+    LLMResponse,
+    LLMSelection,
+    NvidiaSelection,
+    OpenAISelection,
 )
 from app.services import LLMConfigurationError, LLMInputError, LLMServiceError
 from app.services.anthropic_provider import (
-    count_anthropic_input_tokens, generate_anthropic_text, list_anthropic_models,
+    count_anthropic_input_tokens,
+    generate_anthropic_text,
+    list_anthropic_models,
 )
 from app.services.gemini_provider import (
-    count_gemini_input_tokens, generate_gemini_text, list_gemini_models,
+    count_gemini_input_tokens,
+    generate_gemini_text,
+    list_gemini_models,
 )
 from app.services.nvidia_provider import (
-    count_nvidia_input_tokens, generate_nvidia_text, list_nvidia_models,
+    count_nvidia_input_tokens,
+    generate_nvidia_text,
+    list_nvidia_models,
 )
 from app.services.openai_provider import (
-    count_openai_input_tokens, generate_openai_text, list_openai_models,
+    count_openai_input_tokens,
+    generate_openai_text,
+    list_openai_models,
 )
 
 TOKEN_COUNT = TypeAdapter(Annotated[int, Field(strict=True, ge=0)])

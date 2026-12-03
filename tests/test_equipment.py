@@ -1,8 +1,8 @@
 """실제 메모리 검색 저장소로 장비 식별·경계 일치·검색 조건을 검증한다."""
 
 import os
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from qdrant_client import QdrantClient, models

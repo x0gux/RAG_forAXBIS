@@ -96,12 +96,14 @@ class OpenAIProviderTests(unittest.TestCase):
         ):
             for operation in (generate_openai_text, count_openai_input_tokens):
                 for key in (None, SecretStr(""), SecretStr("   ")):
-                    with self.subTest(operation=operation.__name__, key=repr(key)):
-                        with self.assertRaises(LLMConfigurationError):
-                            operation(
-                                self.request, self.selection.model_copy(update={"api_key": key}),
-                                config=self.config,
-                            )
+                    with (
+                        self.subTest(operation=operation.__name__, key=repr(key)),
+                        self.assertRaises(LLMConfigurationError),
+                    ):
+                        operation(
+                            self.request, self.selection.model_copy(update={"api_key": key}),
+                            config=self.config,
+                        )
             sdk.assert_not_called()
 
     def test_incomplete_or_invalid_generation_is_rejected(self) -> None:

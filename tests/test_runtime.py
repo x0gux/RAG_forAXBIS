@@ -1,10 +1,10 @@
 """실제 WSL·DB 실행 없이 런타임 시작 순서와 비밀값 전달을 검증한다."""
 
-from contextlib import nullcontext
 import os
 import subprocess
 import tempfile
 import unittest
+from contextlib import nullcontext
 from unittest.mock import MagicMock, Mock, call, patch
 
 with (
@@ -14,8 +14,8 @@ with (
         "POSTGRES_ADMIN_PASSWORD": "offline-admin-password",
     }, clear=True),
 ):
-    from app.core.config import Settings
     from app.core import runtime
+    from app.core.config import Settings
     from scripts import initialize_postgres, run_server
 
 
@@ -51,9 +51,9 @@ class RuntimeTests(unittest.TestCase):
                 subprocess.CompletedProcess([], 0, stdout=b"offline-engine-id\n"),
             ]) as execute,
             patch.object(runtime.subprocess, "Popen", return_value=self.keeper) as launch,
+            runtime.running_runtime(config=self.config),
         ):
-            with runtime.running_runtime(config=self.config):
-                self.keeper.terminate.assert_not_called()
+            self.keeper.terminate.assert_not_called()
         self.assertEqual(launch.call_args.args[0], [*self.config.runtime_command, "cat"])
         self.assertEqual(launch.call_args.kwargs["stdin"], subprocess.PIPE)
         self.assertEqual(execute.call_args_list[1].args[0], [*self.config.runtime_command, "systemctl", "start", "docker"])
@@ -81,10 +81,9 @@ class RuntimeTests(unittest.TestCase):
                 subprocess.CompletedProcess([], 0, stdout=b"offline-engine-id\n"),
             ]),
             patch.object(runtime.subprocess, "Popen", return_value=self.keeper),
-            self.assertRaisesRegex(ValueError, "offline-body-failure"),
+            self.assertRaisesRegex(ValueError, "offline-body-failure"),runtime.running_runtime(config=self.config)
         ):
-            with runtime.running_runtime(config=self.config):
-                raise ValueError("offline-body-failure")
+            raise ValueError("offline-body-failure")
         self.assertEqual(cleanup.mock_calls, [
             call.close(), call.wait(timeout=self.config.runtime_shutdown_timeout), call.terminate(),
             call.wait(timeout=self.config.runtime_shutdown_timeout), call.kill(), call.wait(),
@@ -97,10 +96,9 @@ class RuntimeTests(unittest.TestCase):
                 [], 0, stdout="unrelated-runtime\r\n".encode("utf-16-le"),
             )),
             patch.object(runtime.subprocess, "Popen") as launch,
-            self.assertRaisesRegex(RuntimeError, "install_runtime"),
+            self.assertRaisesRegex(RuntimeError, "install_runtime"),runtime.running_runtime(config=self.config)
         ):
-            with runtime.running_runtime(config=self.config):
-                self.fail("설치되지 않은 런타임을 정상 처리했습니다.")
+            self.fail("설치되지 않은 런타임을 정상 처리했습니다.")
         launch.assert_not_called()
 
     def test_engine_start_failure_cleans_up_and_hides_process_output(self) -> None:
@@ -111,10 +109,9 @@ class RuntimeTests(unittest.TestCase):
                 subprocess.CalledProcessError(1, ["systemctl"], stderr=b"private-process-output"),
             ]),
             patch.object(runtime.subprocess, "Popen", return_value=self.keeper),
-            self.assertRaises(RuntimeError) as raised,
+            self.assertRaises(RuntimeError) as raised,runtime.running_runtime(config=self.config)
         ):
-            with runtime.running_runtime(config=self.config):
-                self.fail("실패한 엔진으로 다음 작업을 진행했습니다.")
+            self.fail("실패한 엔진으로 다음 작업을 진행했습니다.")
         self.assertNotIn("private-process-output", str(raised.exception))
         self.keeper.stdin.close.assert_called_once()
         self.keeper.terminate.assert_not_called()
@@ -131,10 +128,9 @@ class RuntimeTests(unittest.TestCase):
             patch.object(runtime.subprocess, "Popen", return_value=self.keeper),
             patch.object(runtime.time, "monotonic", side_effect=[0, 0, 0, 2]),
             patch.object(runtime.time, "sleep"),
-            self.assertRaisesRegex(RuntimeError, "제한 시간"),
+            self.assertRaisesRegex(RuntimeError, "제한 시간"),runtime.running_runtime(config=config)
         ):
-            with runtime.running_runtime(config=config):
-                self.fail("준비되지 않은 엔진을 정상 처리했습니다.")
+            self.fail("준비되지 않은 엔진을 정상 처리했습니다.")
         self.keeper.stdin.close.assert_called_once()
         self.keeper.terminate.assert_not_called()
 

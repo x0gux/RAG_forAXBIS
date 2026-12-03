@@ -3,11 +3,11 @@
 import hashlib
 import json
 import os
+import tempfile
+import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-import tempfile
 from types import SimpleNamespace
-import unittest
 from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
@@ -25,8 +25,7 @@ with (
 ):
     from app.core.config import Settings
     from app.schemas import ManualChunk, ManualCreateRequest, ManualCreateResponse, ManualMetadata
-    from app.services import ManualConflictError, ManualInputError, ManualStorageError, SearchServiceError
-    from app.services import manuals
+    from app.services import ManualConflictError, ManualInputError, ManualStorageError, SearchServiceError, manuals
 
 
 class MarkdownRegistrationTests(unittest.TestCase):
@@ -244,9 +243,11 @@ class MarkdownRegistrationTests(unittest.TestCase):
 
     def test_file_error_rolls_back_sql_and_removes_created_directory(self) -> None:
         """원본 파일 쓰기에 실패하면 SQL을 롤백하고 생성한 빈 폴더도 정리한다."""
-        with patch.object(Path, "write_text", side_effect=PermissionError("private-filesystem-detail")):
-            with self.assertRaises(ManualStorageError) as raised:
-                manuals.register_manual(self.payload, config=self.config)
+        with (
+            patch.object(Path, "write_text", side_effect=PermissionError("private-filesystem-detail")),
+            self.assertRaises(ManualStorageError) as raised,
+        ):
+            manuals.register_manual(self.payload, config=self.config)
         self.assertNotIn("private-filesystem-detail", str(raised.exception))
         self.assertEqual(list(Path(self.directory.name).iterdir()), [])
         self.client.upsert.assert_not_called()
@@ -254,9 +255,11 @@ class MarkdownRegistrationTests(unittest.TestCase):
 
     def test_parser_failure_does_not_create_storage_side_effects(self) -> None:
         """분할할 수 없는 문서는 DB·파일·벡터 저장 전에 거부한다."""
-        with patch.object(manuals, "split_markdown", side_effect=ManualInputError("invalid Markdown")):
-            with self.assertRaises(ManualInputError):
-                manuals.register_manual(self.payload, config=self.config)
+        with (
+            patch.object(manuals, "split_markdown", side_effect=ManualInputError("invalid Markdown")),
+            self.assertRaises(ManualInputError),
+        ):
+            manuals.register_manual(self.payload, config=self.config)
         self.connect.assert_not_called()
         self.client_type.assert_not_called()
         self.assertEqual(list(Path(self.directory.name).iterdir()), [])
@@ -379,7 +382,7 @@ class ManualListingTests(unittest.TestCase):
 
     def test_source_import_reads_the_folder_file_and_registers_it(self) -> None:
         """폴더의 파일을 직접 읽어 제목을 파일명에서 만들고 등록 절차로 전달한다."""
-        (Path(self.directory.name) / "one.md").write_bytes("# First\n".encode("utf-8"))
+        (Path(self.directory.name) / "one.md").write_bytes(b"# First\n")
         response = manuals.import_markdown_source("one.md", config=self.config)
         self.assertEqual(response.chunk_count, 2)
         payload = self.register.call_args.args[0]
@@ -390,7 +393,7 @@ class ManualListingTests(unittest.TestCase):
         """없는 파일과 빈 본문 파일을 등록 절차에 넘기지 않는다."""
         with self.assertRaises(ManualInputError):
             manuals.import_markdown_source("missing.md", config=self.config)
-        (Path(self.directory.name) / "empty.md").write_bytes("   \n".encode("utf-8"))
+        (Path(self.directory.name) / "empty.md").write_bytes(b"   \n")
         with self.assertRaises(ManualInputError):
             manuals.import_markdown_source("empty.md", config=self.config)
         self.register.assert_not_called()

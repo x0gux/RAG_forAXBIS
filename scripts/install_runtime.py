@@ -1,14 +1,13 @@
 """공식 Ubuntu 이미지와 Docker Engine으로 프로젝트 전용 WSL 런타임을 설치한다."""
 
 import hashlib
-from pathlib import Path
 import subprocess
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
 
 from app.core.config import Settings, settings
-
 
 DOCKER_INSTALL_SCRIPT = r"""set -eu
 export DEBIAN_FRONTEND=noninteractive

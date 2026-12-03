@@ -1,12 +1,11 @@
 """실제 다운로드나 WSL 변경 없이 런타임 설치와 이미지 검증을 확인한다."""
 
 import hashlib
-import os
-from pathlib import Path
 import subprocess
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
@@ -72,9 +71,11 @@ class RuntimeInstallationTests(unittest.TestCase):
             return response
 
         client = httpx.Client(transport=httpx.MockTransport(respond))
-        with patch.object(install_runtime.httpx, "Client", return_value=client):
-            with self.assertRaisesRegex(ValueError, "SHA256"):
-                install_runtime.download_runtime_image(config=self.config)
+        with (
+            patch.object(install_runtime.httpx, "Client", return_value=client),
+            self.assertRaisesRegex(ValueError, "SHA256"),
+        ):
+            install_runtime.download_runtime_image(config=self.config)
         self.assertFalse((Path(self.config.runtime_download_directory) / "rootfs.wsl").exists())
 
     def test_cached_image_is_rechecked_without_downloading_again(self) -> None:
@@ -93,9 +94,11 @@ class RuntimeInstallationTests(unittest.TestCase):
         client = httpx.Client(transport=httpx.MockTransport(
             lambda request: httpx.Response(200, text=f"{'a' * 64} *another.wsl\n"),
         ))
-        with patch.object(install_runtime.httpx, "Client", return_value=client):
-            with self.assertRaisesRegex(ValueError, "체크섬"):
-                install_runtime.download_runtime_image(config=self.config)
+        with (
+            patch.object(install_runtime.httpx, "Client", return_value=client),
+            self.assertRaisesRegex(ValueError, "체크섬"),
+        ):
+            install_runtime.download_runtime_image(config=self.config)
 
     def test_existing_distribution_is_not_downloaded_or_imported(self) -> None:
         """설치된 전용 배포판의 파일과 등록 상태를 보존하고 Docker 준비만 수행한다."""

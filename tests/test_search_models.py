@@ -210,9 +210,11 @@ class LocalSearchModelsTests(unittest.TestCase):
 
     def test_missing_dependency_has_installation_guidance(self) -> None:
         """추론 의존성이 없으면 미구현 상태와 설치 안내를 전달한다."""
-        with patch.dict(sys.modules, {"torch": None}):
-            with self.assertRaisesRegex(PipelineNotImplementedError, "requirements-inference.txt"):
-                self.models.embed("질문")
+        with (
+            patch.dict(sys.modules, {"torch": None}),
+            self.assertRaisesRegex(PipelineNotImplementedError, "requirements-inference.txt"),
+        ):
+            self.models.embed("질문")
 
     def test_load_failure_hides_internal_details_and_allows_retry(self) -> None:
         """로드 실패의 내부 경로를 숨기며 실패한 모델을 캐시에 저장하지 않는다."""

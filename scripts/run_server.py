@@ -2,17 +2,16 @@
 
 import socket
 import subprocess
-
 from contextlib import closing
 from pathlib import Path
 
 import httpx
+import uvicorn
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
-import uvicorn
 
 from app.core.config import PROJECT_ROOT, settings
-from app.core.runtime import running_runtime, run_compose
+from app.core.runtime import run_compose, running_runtime
 from scripts.initialize_postgres import initialize_database
 
 

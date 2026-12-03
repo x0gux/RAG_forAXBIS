@@ -2,10 +2,10 @@
 
 import json
 import os
-from pathlib import Path
-from contextlib import nullcontext
 import tempfile
 import unittest
+from contextlib import nullcontext
+from pathlib import Path
 from unittest.mock import patch
 
 from psycopg.conninfo import conninfo_to_dict
@@ -57,7 +57,7 @@ class JsonConfigurationTests(unittest.TestCase):
         class TestSettings(Settings):
             """실제 .env 대신 테스트의 JSON 파일과 가짜 환경변수만 읽는다."""
 
-            model_config = {**Settings.model_config, "json_file": json_path, "env_file": None}
+            model_config = {**Settings.model_config, "json_file": json_path, "env_file": None}  # noqa: RUF012 — pydantic 설정 사전
 
         self.settings_type = TestSettings
 
@@ -110,10 +110,9 @@ class JsonConfigurationTests(unittest.TestCase):
             patch.object(run_server, "run_compose"),
             patch.object(run_server.subprocess, "run"),
             patch.object(run_server, "QdrantClient"),
-            patch.object(run_server.uvicorn, "run") as launch,
+            patch.object(run_server.uvicorn, "run") as launch,self.assertRaises(SystemExit) as raised
         ):
-            with self.assertRaises(SystemExit) as raised:
-                run_server.main()
+            run_server.main()
         self.assertIn("npm run build", str(raised.exception))
         launch.assert_not_called()
 
@@ -180,17 +179,18 @@ class JsonConfigurationTests(unittest.TestCase):
             if field != "main_path":
                 invalid_paths += ("/",)
             for path in invalid_paths:
-                with self.subTest(field=field, path=path):
-                    with self.assertRaises(ValidationError):
-                        self.settings_type(**{field: path})
+                with self.subTest(field=field, path=path), self.assertRaises(ValidationError):
+                    self.settings_type(**{field: path})
 
     def test_missing_json_value_cannot_fall_back_to_environment(self) -> None:
         """JSON 필수 주소가 빠지면 환경변수의 주소로 대신 실행하지 않는다."""
         self.values.pop("server_url")
         self.json_path.write_text(json.dumps(self.values), encoding="utf-8")
-        with patch.dict(os.environ, {"SERVER_URL": "http://unused.invalid:8123"}):
-            with self.assertRaises(ValidationError):
-                self.settings_type()
+        with (
+            patch.dict(os.environ, {"SERVER_URL": "http://unused.invalid:8123"}),
+            self.assertRaises(ValidationError),
+        ):
+            self.settings_type()
 
     def test_invalid_or_missing_json_fails_explicitly(self) -> None:
         """잘못된 URL·JSON 문법과 설정 파일 누락을 기본값으로 숨기지 않는다."""

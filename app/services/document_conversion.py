@@ -1,23 +1,22 @@
 """폴더와 압축 파일의 문서를 Markdown으로 변환하고 최신 원문만 선택한다."""
 
-from collections import Counter
-from datetime import datetime
 import hashlib
-from io import BytesIO
 import json
-from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import tarfile
-from tempfile import TemporaryDirectory
-from typing import Any
 import unicodedata
 import zipfile
+from collections import Counter
+from datetime import datetime
+from io import BytesIO
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from tempfile import TemporaryDirectory
+from typing import Any
 
-from markdown_it import MarkdownIt
 import openpyxl
 import py7zr
 import pymupdf
-
+from markdown_it import MarkdownIt
 
 DOCUMENT_EXTENSIONS = {".pdf", ".md", ".txt", ".xlsx", ".csv"}
 ARCHIVE_EXTENSIONS = {".zip", ".7z", ".tgz", ".tar", ".tar.gz"}

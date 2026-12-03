@@ -5,11 +5,11 @@ import secrets
 
 import psycopg
 from dotenv import set_key
-from pydantic import SecretStr
 from psycopg import sql
+from pydantic import SecretStr
 
 from app.core.config import PROJECT_ROOT, Settings, settings
-from app.core.runtime import running_runtime, run_compose
+from app.core.runtime import run_compose, running_runtime
 
 
 def initialize_database(*, config: Settings = settings) -> Settings:

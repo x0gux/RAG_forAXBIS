@@ -2,13 +2,13 @@
 
 import json
 import os
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import httpx2
 from anthropic import Anthropic, AnthropicError, APIConnectionError, APIStatusError, APITimeoutError
 from anthropic.types import EffortCapability
-import httpx2
 from pydantic import SecretStr
 
 with (
@@ -178,12 +178,14 @@ class AnthropicProviderTests(unittest.TestCase):
         ):
             for operation in (generate_anthropic_text, count_anthropic_input_tokens):
                 for key in (None, SecretStr(""), SecretStr("   ")):
-                    with self.subTest(operation=operation.__name__, key=repr(key)):
-                        with self.assertRaises(LLMConfigurationError):
-                            operation(
-                                self.request, self.selection.model_copy(update={"api_key": key}),
-                                config=self.config,
-                            )
+                    with (
+                        self.subTest(operation=operation.__name__, key=repr(key)),
+                        self.assertRaises(LLMConfigurationError),
+                    ):
+                        operation(
+                            self.request, self.selection.model_copy(update={"api_key": key}),
+                            config=self.config,
+                        )
             sdk.assert_not_called()
 
     def test_sdk_errors_are_safe_and_close_the_client(self) -> None:

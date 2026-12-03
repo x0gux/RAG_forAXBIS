@@ -1,9 +1,9 @@
 """PostgreSQL 원본을 기준으로 검색 색인의 지문·누락·세대 전환을 확인한다."""
 
-from contextlib import nullcontext
-from datetime import datetime, timezone
 import hashlib
 import json
+from contextlib import nullcontext
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID, uuid4
 

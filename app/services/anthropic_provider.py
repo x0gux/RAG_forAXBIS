@@ -121,7 +121,7 @@ def count_anthropic_input_tokens(
     request: LLMRequest, selection: AnthropicSelection, *, config: Settings = settings,
 ) -> int:
     """생성과 같은 입력의 토큰 수를 계산하고 API 상태·통신 실패를 비밀값 없이 구분한다."""
-    from anthropic import APIConnectionError, APIStatusError, APITimeoutError, AnthropicError
+    from anthropic import AnthropicError, APIConnectionError, APIStatusError, APITimeoutError
 
     try:
         client, payload = _prepare_request(request, selection, config=config)

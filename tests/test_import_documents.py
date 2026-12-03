@@ -2,9 +2,9 @@
 
 import json
 import os
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from unittest.mock import patch
 from uuid import NAMESPACE_URL, uuid5
 
@@ -81,10 +81,9 @@ class DocumentImportCommandTests(unittest.TestCase):
             patch.object(import_documents, "convert_documents", return_value=self.manifest),
             patch.object(import_documents, "prepare_manual", side_effect=self.prepare),
             patch.object(import_documents, "import_prepared_manuals") as database,
-            patch("sys.argv", ["import_documents"]),
+            patch("sys.argv", ["import_documents"]),self.assertRaises(SystemExit)
         ):
-            with self.assertRaises(SystemExit):
-                import_documents.main()
+            import_documents.main()
         database.assert_not_called()
         report = json.loads((self.jsonl_root / "import_report.json").read_text(encoding="utf-8"))
         self.assertEqual(report["status"], "failed")
@@ -155,9 +154,9 @@ class DocumentImportCommandTests(unittest.TestCase):
             patch.object(import_documents, "prepare_manual", side_effect=self.prepare),
             patch.object(import_documents, "import_prepared_manuals", side_effect=ValueError("Offline registration failed")),
             patch("sys.argv", ["import_documents"]),
+            self.assertRaises(SystemExit),
         ):
-            with self.assertRaises(SystemExit):
-                import_documents.main()
+            import_documents.main()
         self.assertTrue(stale.exists())
         failed_report = json.loads((self.jsonl_root / "import_report.json").read_text(encoding="utf-8"))
         self.assertIn(str(stale.resolve()), failed_report["managed_jsonl_paths"])
@@ -184,10 +183,9 @@ class DocumentImportCommandTests(unittest.TestCase):
             patch.object(import_documents, "settings", self.config),
             patch.object(import_documents, "convert_documents") as conversion,
             patch.object(import_documents, "import_prepared_manuals") as database,
-            patch("sys.argv", ["import_documents", "--convert-only"]),
+            patch("sys.argv", ["import_documents", "--convert-only"]),self.assertRaises(SystemExit)
         ):
-            with self.assertRaises(SystemExit):
-                import_documents.main()
+            import_documents.main()
         conversion.assert_not_called()
         database.assert_not_called()
         self.assertTrue(outside.exists())

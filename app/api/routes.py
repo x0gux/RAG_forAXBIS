@@ -9,25 +9,24 @@ from pydantic import ValidationError
 
 from app.core.config import settings
 from app.schemas import (
-    QuestionRequest,
-    QuestionResponse,
+    ConversationCreateResponse,
+    ConversationDetailResponse,
+    ConversationListResponse,
+    EquipmentCatalogResponse,
     ErrorResponse,
+    LLMModelsResponse,
+    LLMProviderCredentials,
+    LLMProvidersResponse,
     ManualCreateRequest,
     ManualCreateResponse,
     ManualImportRequest,
     ManualListResponse,
     ManualSourceListResponse,
-    LLMProviderCredentials,
-    LLMProvidersResponse,
-    LLMModelsResponse,
-    ConversationCreateResponse,
-    ConversationDetailResponse,
-    ConversationListResponse,
-    EquipmentCatalogResponse,
+    QuestionRequest,
+    QuestionResponse,
 )
-from app.services import conversations, equipment, llm, manuals
+from app.services import ManualInputError, conversations, equipment, llm, manuals
 from app.services.document_conversion import pdf_markdown
-from app.services import ManualInputError
 
 router = APIRouter(prefix=settings.api_prefix)
 

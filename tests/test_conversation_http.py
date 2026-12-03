@@ -1,10 +1,10 @@
 """질문 본문을 바꾸지 않고 HTTP 쿠키로 대화 세션을 연결하는지 검증한다."""
 
 import os
-from datetime import datetime, timezone
 import unittest
-from uuid import UUID, uuid4
+from datetime import datetime, timezone
 from unittest.mock import patch
+from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
@@ -15,8 +15,12 @@ with (
     from app.core.config import Settings, settings
     from app.main import app
     from app.schemas import (
-        AnthropicSelection, ConversationDetailResponse, ConversationSummary, ConversationTurn,
-        QuestionRequest, QuestionResponse,
+        AnthropicSelection,
+        ConversationDetailResponse,
+        ConversationSummary,
+        ConversationTurn,
+        QuestionRequest,
+        QuestionResponse,
     )
     from app.services import ConversationNotFoundError, ConversationServiceError
 

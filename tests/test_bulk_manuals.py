@@ -1,13 +1,13 @@
 """일괄 등록의 JSONL 정합성·재실행·소유 범위 안의 최신 문서 교체를 검증한다."""
 
 import copy
-from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 
@@ -18,8 +18,7 @@ with (
     patch.dict(os.environ, {"DATABASE_PASSWORD": "offline-bulk-key"}),
 ):
     from app.core.config import Settings
-    from app.services import ManualInputError, ManualStorageError, SearchServiceError
-    from app.services import bulk_manuals, indexing
+    from app.services import ManualInputError, ManualStorageError, SearchServiceError, bulk_manuals, indexing
 
 
 class BulkManualTests(unittest.TestCase):
@@ -92,7 +91,7 @@ class BulkManualTests(unittest.TestCase):
     def execute(self, sql: str, parameters: tuple = ()) -> MagicMock:
         """등록·연결·삭제 쿼리를 작은 상태 저장소에 적용하여 반복 등록 결과를 비교한다."""
         rows = []
-        if sql.startswith("SELECT set_config") or sql.startswith("SELECT pg_advisory_xact_lock"):
+        if sql.startswith(("SELECT set_config", "SELECT pg_advisory_xact_lock")):
             pass
         elif sql.startswith("SELECT signature, active_collection, checked_at"):
             rows = [self.index_state] if self.index_state else []
@@ -340,11 +339,13 @@ class BulkManualTests(unittest.TestCase):
                 [old], family_keys={str(old.manual_id): "operations"}, **arguments,
             )
             new = self.prepare("new.md", "Current operating instructions.\n")
-            with patch.object(client, "delete", side_effect=SearchServiceError("offline interrupted cleanup")):
-                with self.assertRaisesRegex(ManualStorageError, "교체 벡터 정리를 완료하지 못"):
-                    bulk_manuals.import_prepared_manuals(
-                        [new], family_keys={str(new.manual_id): "operations"}, **arguments,
-                    )
+            with (
+                patch.object(client, "delete", side_effect=SearchServiceError("offline interrupted cleanup")),
+                self.assertRaisesRegex(ManualStorageError, "교체 벡터 정리를 완료하지 못"),
+            ):
+                bulk_manuals.import_prepared_manuals(
+                    [new], family_keys={str(new.manual_id): "operations"}, **arguments,
+                )
             self.assertEqual(set(self.documents), {new.manual_id})
             self.assertEqual(client.count(first["collection"], exact=True).count, 2)
             repeated = bulk_manuals.import_prepared_manuals(

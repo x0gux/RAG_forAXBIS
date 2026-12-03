@@ -1,8 +1,8 @@
 """실제 메모리 검색 저장소로 인접 청크의 범위·호환성·중복과 추가 한도를 검증한다."""
 
 import os
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 

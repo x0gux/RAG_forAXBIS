@@ -1,10 +1,10 @@
 """전용 WSL Docker Engine을 유지하고 공통 설정으로 DB 컨테이너를 실행한다."""
 
-from collections.abc import Iterator
-from contextlib import contextmanager
 import os
 import subprocess
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from urllib.parse import urlsplit
 
 from app.core.config import PROJECT_ROOT, Settings, settings

@@ -1,9 +1,9 @@
 """설정한 문서 폴더를 Markdown·JSONL로 먼저 준비한 뒤 현재 문서만 일괄 등록한다."""
 
 import argparse
+import json
 from collections import Counter
 from datetime import datetime, timezone
-import json
 from pathlib import Path
 
 from pydantic import TypeAdapter

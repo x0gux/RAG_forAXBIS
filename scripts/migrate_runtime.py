@@ -1,13 +1,13 @@
 """기존 Docker Desktop의 프로젝트 DB를 백업하고 전용 런타임으로 검증하여 이전한다."""
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -15,7 +15,7 @@ import psycopg
 from psycopg import sql
 
 from app.core.config import Settings, settings
-from app.core.runtime import running_runtime, run_compose
+from app.core.runtime import run_compose, running_runtime
 
 VOLUMES = {
     "postgres": ("/var/lib/postgresql", "postgres_data"),
@@ -229,7 +229,7 @@ def restore_backup(
                     ).stdout)
                     if layers != metadata["layers"]:
                         raise RuntimeError("원본과 대상의 Linux 이미지 레이어가 일치하지 않습니다.")
-                for service, (_, logical_name) in VOLUMES.items():
+                for _, (_, logical_name) in VOLUMES.items():
                     volume = f"llmrag_{logical_name}"
                     subprocess.run([
                         *target, "volume", "create", "--label", "com.docker.compose.project=llmrag",

@@ -2,7 +2,7 @@
 
 import os
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from pydantic import SecretStr, ValidationError
 
@@ -12,8 +12,15 @@ with (
 ):
     from app.core.config import Settings
     from app.schemas import (
-        AnthropicModelOption, AnthropicSelection, LLMMessage, LLMProviderCredentials,
-        LLMRequest, LLMResponse, OpenAIModelOption, OpenAISelection, QuestionRequest,
+        AnthropicModelOption,
+        AnthropicSelection,
+        LLMMessage,
+        LLMProviderCredentials,
+        LLMRequest,
+        LLMResponse,
+        OpenAIModelOption,
+        OpenAISelection,
+        QuestionRequest,
     )
     from app.services import LLMConfigurationError, LLMInputError, LLMServiceError, llm
 
@@ -55,9 +62,8 @@ class CommonLLMTests(unittest.TestCase):
             ), config=config)
         models.assert_called_once_with(self.openai.api_key, config=config)
         self.assertNotIn("sk-ui-openai", result.model_dump_json())
-        with patch.object(llm, "list_anthropic_models") as models:
-            with self.assertRaises(LLMConfigurationError):
-                llm.list_models(LLMProviderCredentials(provider="anthropic"), config=config)
+        with patch.object(llm, "list_anthropic_models") as models, self.assertRaises(LLMConfigurationError):
+            llm.list_models(LLMProviderCredentials(provider="anthropic"), config=config)
         models.assert_not_called()
 
     def test_automatic_selection_uses_available_model_and_provider_default_effort(self) -> None:
@@ -128,9 +134,11 @@ class CommonLLMTests(unittest.TestCase):
     def test_provider_errors_propagate_and_zero_tokens_are_valid(self) -> None:
         """실제 처리 실패는 보존하고 정상적인 토큰 수 0을 허용한다."""
         error = TimeoutError("Offline provider failure")
-        with patch.object(llm, "generate_anthropic_text", side_effect=error):
-            with self.assertRaises(TimeoutError) as raised:
-                llm.generate_text(self.request, selection=self.claude, config=self.config)
+        with (
+            patch.object(llm, "generate_anthropic_text", side_effect=error),
+            self.assertRaises(TimeoutError) as raised,
+        ):
+            llm.generate_text(self.request, selection=self.claude, config=self.config)
         self.assertIs(raised.exception, error)
         with patch.object(llm, "count_anthropic_input_tokens", return_value=0):
             self.assertEqual(llm.count_input_tokens(self.request, selection=self.claude, config=self.config), 0)

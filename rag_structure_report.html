@@ -108,7 +108,7 @@
     <h1>AXBIS RAG 프로젝트 구조 분석 보고서</h1>
     <p>동일한 KUKA AMR 매뉴얼 도메인을 다루는 두 RAG 프로젝트의 아키텍처·파이프라인·코드 품질 비교 분석</p>
     <div class="meta">
-      <span>작성일: 2026-11-30</span>
+      <span>작성일: 2026-11-30 · 갱신: 2026-12-03</span>
       <span>대상 A: axbis_rag_c/RAG_forAXBIS</span>
       <span>대상 B: axbis_rag_llm</span>
     </div>
@@ -139,15 +139,15 @@
   <h2 class="sec">1. 핵심 요약</h2>
   <div class="card p1">
     <h3 style="margin-top:0">A. RAG_forAXBIS <span class="tag p1">Python 단일 스택 · 운영 지향</span></h3>
-    <p>FastAPI + Streamlit을 <b>단일 프로세스</b>로 묶은 매뉴얼 RAG 서버. 설정·보안·테스트 규율이 뚜렷하며, PostgreSQL을 원본 기준(Source of Truth)으로 삼고 Qdrant를 재구성 가능한 파생 색인으로 취급하는 <b>세대(generation) 전환 설계</b>가 핵심입니다. 하이브리드 검색 + 리랭커 + 토큰 예산 배분 + LLM 판단 루프까지 갖춘 정밀한 RAG 파이프라인을 가집니다.</p>
+    <p>FastAPI와 Next.js UI(정적 export 서빙)를 <b>단일 프로세스</b>로 묶은 매뉴얼 RAG 서버. 설정·보안·테스트 규율이 뚜렷하며, PostgreSQL을 원본 기준(Source of Truth)으로 삼고 Qdrant를 재구성 가능한 파생 색인으로 취급하는 <b>세대(generation) 전환 설계</b>가 핵심입니다. 하이브리드 검색 + 리랭커 + 토큰 예산 배분 + LLM 판단 루프에 더해, <b>PDF 직접 업로드·시작 시 모델 워밍업·모델 JSON 응답 관용 파싱</b>까지 갖춘 4개 LLM 제공자(OpenAI/Claude/Gemini/NVIDIA NIM) 지원 서버입니다.</p>
   </div>
   <div class="card p2">
     <h3 style="margin-top:0">B. axbis_rag_llm <span class="tag p2">Python + React · 프로토타입 지향</span></h3>
     <p><code class="inline">src/</code> 코어를 CLI(Typer)·Streamlit(1세대)·FastAPI+Next.js(2세대, 현 주력) 세 진입점이 공유하는 구조. 임베딩을 Docker 사이드카로 분리하고 벡터는 <b>Pinecone 클라우드</b>, 답변은 <b>Google Gemini REST</b>를 사용합니다. 프론트엔드(세션·그룹 UX)는 성숙했지만, 과거 세대 코드와 설정 불일치·보안 결함이 남아 있습니다.</p>
   </div>
   <div class="stat-row">
-    <div class="stat blue"><div class="v">~11,400줄</div><div class="l">A 총 규모</div></div>
-    <div class="stat blue"><div class="v">263개</div><div class="l">A 테스트 수</div></div>
+    <div class="stat blue"><div class="v">~13,100줄</div><div class="l">A 총 규모</div></div>
+    <div class="stat blue"><div class="v">334개</div><div class="l">A 테스트 수</div></div>
     <div class="stat teal"><div class="v">~4,400줄</div><div class="l">B 총 규모</div></div>
     <div class="stat teal"><div class="v">0개</div><div class="l">B 자동화 테스트</div></div>
   </div>
@@ -160,18 +160,18 @@
   <table>
     <thead><tr><th style="width:170px">항목</th><th>A. RAG_forAXBIS</th><th>B. axbis_rag_llm</th></tr></thead>
     <tbody>
-      <tr><th>UI 스택</th><td>Streamlit (FastAPI에 마운트, 단일 프로세스)</td><td>Next.js 14 + React 18 + Tailwind (별도 프로세스)</td></tr>
-      <tr><th>API 서버</th><td>FastAPI · 엔드포인트 4개 (얇은 라우트 + 중앙 예외 매핑)</td><td>FastAPI · 10여 개 엔드포인트 + OpenAI 호환 게이트웨이</td></tr>
+      <tr><th>UI 스택</th><td>Next.js 14 (정적 export를 FastAPI가 같은 프로세스에서 서빙)</td><td>Next.js 14 + React 18 + Tailwind (별도 프로세스)</td></tr>
+      <tr><th>API 서버</th><td>FastAPI · 엔드포인트 12개 (얇은 라우트 + 중앙 예외 매핑)</td><td>FastAPI · 10여 개 엔드포인트 + OpenAI 호환 게이트웨이</td></tr>
       <tr><th>벡터 DB</th><td>Qdrant (로컬 Docker, 세대 컬렉션 포인터 전환)</td><td>Pinecone (클라우드 serverless, aws us-east-1)</td></tr>
       <tr><th>임베딩</th><td>bge-m3 로컬 in-process (Lock 지연 로드, 1024차원)</td><td>bge-m3 — Docker 사이드카 HTTP 호출 (:8001)</td></tr>
       <tr><th>리랭커</th><td>bge-reranker-v2-m3 (sigmoid 점수)</td><td>없음</td></tr>
-      <tr><th>답변 LLM</th><td>OpenAI Responses / Claude Messages (제공자 API로 토큰 정확 계산)</td><td>Gemini REST 직접 호출 + 모델 폴백 체인 (OpenAI/Anthropic도 지원)</td></tr>
+      <tr><th>답변 LLM</th><td>OpenAI / Claude / Gemini / NVIDIA NIM — 제공자별 파사드 (토큰 계산: 제공자 API·토크나이저 근사)</td><td>Gemini REST 직접 호출 + 모델 폴백 체인 (OpenAI/Anthropic도 지원)</td></tr>
       <tr><th>청킹</th><td>markdown-it 토큰 기반 · 줄번호·페이지·절 경로 보존 · 1,000자(표 1,800) · 토크나이저 이진 탐색 절단</td><td>LangChain RecursiveCharacterTextSplitter · 600자 / overlap 80 · MD 헤더 우선</td></tr>
       <tr><th>대화 이력</th><td>PostgreSQL 세션 + 후속 질문 LLM 재작성 (6턴, TTL)</td><td>없음 (프론트 localStorage의 UI 세션만 존재)</td></tr>
       <tr><th>설정 관리</th><td>config/settings.json + Pydantic 엄격 검증, 비밀값은 env/.env 전용</td><td>.env + 클래스 속성 싱글턴 (dead 키·중복 키 다수)</td></tr>
-      <tr><th>검색 품질 장치</th><td>식별자 정확 검색 · 장비/버전 필터 · 이웃 확장 · 재검색 루프(최대 3회) · 모호성 확인 질문</td><td>단발 top-k(5) 밀집 검색 + 그룹 메타데이터 필터 (단, 필터가 실제로는 무시됨)</td></tr>
+      <tr><th>검색 품질 장치</th><td>식별자 정확 검색 · 장비/버전 필터 · 이웃 확장 · 재검색 루프(최대 3회) · 모호성 확인 질문 · 모델 JSON 응답 복원·무해 위반 정규화</td><td>단발 top-k(5) 밀집 검색 + 그룹 메타데이터 필터 (단, 필터가 실제로는 무시됨)</td></tr>
       <tr><th>보안</th><td>SecretStr · 오류 응답 입력 원문 제거 · 키 비노출 테스트까지 검증</td><td><code class="inline">/config/pinecone</code>이 키 평문 반환 + CORS <code class="inline">*</code>, 무인증 LLM 프록시</td></tr>
-      <tr><th>테스트</th><td>unittest 28개 파일 · 263개 (메모리 Qdrant, E2E 포함)</td><td>없음 (루트 test_*.py는 수동 실험 스크립트)</td></tr>
+      <tr><th>테스트</th><td>unittest 29개 파일 · 334개 (메모리 Qdrant, E2E 포함)</td><td>없음 (루트 test_*.py는 수동 실험 스크립트)</td></tr>
       <tr><th>성숙도</th><td>운영 배포 지향 — 무결성·복구·마이그레이션 설계 포함</td><td>빠른 실험/데모 지향 — 3세대 UI 공존, 기술 부채 존재</td></tr>
     </tbody>
   </table>
@@ -187,16 +187,16 @@
 
   <pre class="tree">RAG_forAXBIS/
 ├── app/
-│   ├── main.py              <span class="cmt">(109줄) 앱 구성 + 예외→HTTP 매핑 + /health</span>
-│   ├── schemas.py           <span class="cmt">(311줄) Pydantic 요청·응답 검증 전담</span>
-│   ├── api/routes.py        <span class="cmt">(114줄) 엔드포인트 4개</span>
+│   ├── main.py              <span class="cmt">(136줄) 앱 구성 + 예외→HTTP 매핑 + /health + 모델 워밍업 lifespan</span>
+│   ├── schemas.py           <span class="cmt">(469줄) Pydantic 요청·응답 검증 전담</span>
+│   ├── api/routes.py        <span class="cmt">(260줄) 엔드포인트 12개</span>
 │   ├── core/
-│   │   ├── config.py        <span class="cmt">(261줄) settings.json 검증 + 비밀값 env-only 분리</span>
+│   │   ├── config.py        <span class="cmt">(269줄) settings.json 검증 + 비밀값 env-only 분리</span>
 │   │   └── runtime.py       <span class="cmt">(134줄) 전용 WSL 배포판 Docker 엔진 관리</span>
-│   └── services/            <span class="cmt">17개 모듈 · 2,709줄 (도메인 로직 전부)</span>
-├── ui/                      <span class="cmt">(221줄) Streamlit 3페이지: home / chat / manuals</span>
-├── scripts/                 <span class="cmt">(1,051줄) 런타임 설치·DB 초기화·문서 일괄 변환</span>
-├── tests/                   <span class="cmt">(6,381줄 · 263개 테스트)</span>
+│   └── services/            <span class="cmt">20개 모듈 · 3,303줄 (도메인 로직 전부)</span>
+├── ui-next/                 <span class="cmt">Next.js 14 — 채팅·세션·매뉴얼 등록 UI (정적 export를 FastAPI가 서빙)</span>
+├── scripts/                 <span class="cmt">(1,188줄) 런타임 설치·DB 초기화·문서 일괄 변환</span>
+├── tests/                   <span class="cmt">(6,776줄 · 334개 테스트)</span>
 ├── migrations/              <span class="cmt">PostgreSQL 테이블 5개 SQL</span>
 ├── documents/markdown/      <span class="cmt">변환된 매뉴얼 원본 (Markdown 단일 형식)</span>
 └── config/settings.json     <span class="cmt">공개 설정의 유일한 진실 원천</span></pre>
@@ -211,15 +211,16 @@
   <table>
     <thead><tr><th style="width:200px">모듈</th><th>역할</th></tr></thead>
     <tbody>
-      <tr><td><code class="inline">rag.py</code> (239)</td><td>오케스트레이터 — 색인 확인 → 장비·버전 필터 → 하이브리드 검색 루프 → 재정렬 → 이웃 확장 → 토큰 예산 근거 선택 → LLM 판단 → 재검색</td></tr>
-      <tr><td><code class="inline">indexing.py</code> (217)</td><td>색인 지문(SHA256) 대조, <code class="inline">pg_advisory_xact_lock</code> 보호 세대 재구성 — 새 컬렉션 전체 재색인 후 SQL 포인터 원자적 교체</td></tr>
-      <tr><td><code class="inline">search_models.py</code> (159)</td><td>임베딩/리랭커 싱글턴, Lock 지연 로드, 배치 추론</td></tr>
+      <tr><td><code class="inline">rag.py</code> (327)</td><td>오케스트레이터 — 색인 확인 → 장비·버전 필터 → 하이브리드 검색 루프 → 재정렬 → 이웃 확장 → 토큰 예산 근거 선택 → LLM 판단 → 재검색 (단계별 함수 분리)</td></tr>
+      <tr><td><code class="inline">indexing.py</code> (238)</td><td>색인 지문(SHA256) 대조, <code class="inline">pg_advisory_xact_lock</code> 보호 세대 재구성 — 새 컬렉션 전체 재색인 후 SQL 포인터 원자적 교체</td></tr>
+      <tr><td><code class="inline">search_models.py</code> (171)</td><td>임베딩/리랭커 싱글턴, Lock 지연 로드, 배치 추론, 메모리 부족 503 전환</td></tr>
       <tr><td><code class="inline">keyword_search.py</code> (58)</td><td>오류코드·파라미터명 등 식별자의 Qdrant scroll + 정규식 정확 검색</td></tr>
       <tr><td><code class="inline">equipment.py</code> / <code class="inline">versions.py</code></td><td>질문에서 제조사·모델·버전 추출 → 검색 범위 필터 + 버전 모호성 확인 질문</td></tr>
       <tr><td><code class="inline">conversations.py</code> (110)</td><td>PG 세션(FOR UPDATE / SKIP LOCKED), 후속 질문을 독립 질문으로 LLM 재작성</td></tr>
-      <tr><td><code class="inline">llm.py</code> + 제공자 2종</td><td>제공자 중립 파사드 — OpenAI Responses / Anthropic Messages, 토큰 계산도 제공자 API 사용</td></tr>
-      <tr><td><code class="inline">manuals.py</code> / <code class="inline">bulk_manuals.py</code></td><td>단계적 커밋 + 보상 정리, 결정적 ID 일괄 등록, 구문서 retire</td></tr>
-      <tr><td><code class="inline">document_conversion.py</code> (357)</td><td>폴더 전체 PDF/XLSX/TXT/압축 내부 재귀 조사 → 계열 식별 → 최신 버전 선택 → Markdown 변환</td></tr>
+      <tr><td><code class="inline">llm.py</code> + 제공자 4종</td><td>제공자 중립 파사드 — OpenAI·Claude·Gemini·NVIDIA NIM, 토큰 계산(제공자 API·토크나이저), JSON 응답 복원기</td></tr>
+      <tr><td><code class="inline">manuals.py</code> / <code class="inline">bulk_manuals.py</code></td><td>단계적 커밋 + 보상 정리, 결정적 ID 일괄 등록, 구문서 retire, PDF 업로드 변환 분기</td></tr>
+      <tr><td><code class="inline">document_conversion.py</code> (374)</td><td>폴더 전체 PDF/XLSX/TXT/압축 내부 재귀 조사 → 계열 식별 → 최신 버전 선택 → Markdown 변환, 제외 디렉터리·파일 필터</td></tr>
+      <tr><td><code class="inline">model_warmup.py</code> (신규)</td><td>서버 시작 후 등록 문서가 있으면 백그라운드 스레드로 임베딩·재정렬 모델을 미리 읽는 재시도 루프</td></tr>
     </tbody>
   </table>
 
@@ -254,6 +255,15 @@
     <div class="step"><b>재검색 루프</b><small>next_query, 최대 2회 추가</small></div>
   </div>
   <p>LLM이 스스로 근거 충분성을 판단하고(<code class="inline">RAGDecision</code> 상태 기계 검증), 부족하면 새 질의로 재검색하며, 출처 간 충돌이면 사용자에게 확인 질문을 되돌립니다. 근거가 아예 없으면 매뉴얼을 참조하지 않은 일반 답변 모드로 전환합니다.</p>
+  <div class="box good">
+    <h4>📌 2026-12-03 갱신</h4>
+    <ul>
+      <li><b>PDF 직접 업로드</b>: 등록 계약이 .md + .pdf로 확장 — pymupdf 페이지·표 추출 후 동일 등록 절차, 암호·스캔 PDF는 422 안내</li>
+      <li><b>모델 응답 관용 파싱</b>: 코드 펜스·설명·부가 필드·확인 질문 오남용을 복원·정규화해 추가 검색 경로로 흐르게 함 (원문은 UI 응답에 노출하지 않고 콘솔 로그만 남김)</li>
+      <li><b>모델 워밍업</b>: 시작 시 백그라운드로 두 모델을 미리 읽고(실패 시 15초 간격 재시도) 메모리 부족은 500 대신 503 안내로 전환</li>
+      <li><b>문서 정리</b>: 비문서(LICENSE·로그·hprof 등) 39개 제외 — 문서 50→11, 청크 4,264→3,727, 재유입 방지 제외 설정 추가</li>
+    </ul>
+  </div>
 
   <h3 id="p1-qual">3.3 코드 품질 평가</h3>
   <div class="grid2">
@@ -262,7 +272,7 @@
       <ul>
         <li>한국어 docstring <b>100%</b> (모듈 25/26, 함수 83/83, 클래스 40/40) — AGENTS.md 규칙의 사실상 완전 준수</li>
         <li>비밀값 체계: JSON에 비밀 필드 존재 시 즉시 실패, SecretStr, 오류 응답 입력 원문 제거, 테스트의 <code class="inline">assertNotIn(키, 응답)</code> 검증</li>
-        <li>테스트 코드(6,381줄) &gt; 프로덕션(3,574줄). 외부 의존성 완전 격리 + 메모리 Qdrant + Streamlit UI를 protobuf 수준까지 조작하는 E2E</li>
+        <li>테스트 코드(6,776줄) &gt; 프로덕션(5,176줄). 외부 의존성 완전 격리 + 메모리 Qdrant + HTTP 레벨 E2E</li>
         <li>하드코딩 제로 — URL·포트·경로·모델 revision까지 settings.json에서 관리</li>
         <li>무결성 설계: 보상 정리, 세대 전환, upsert 후 검증, 누락 벡터 복구</li>
       </ul>
@@ -270,7 +280,7 @@
     <div class="box warn">
       <h4>⚠️ 주의 지점</h4>
       <ul>
-        <li><code class="inline">rag.answer_question</code>(약 148줄)이 전 파이프라인을 단일 함수로 수행 — 순환 복잡도 최고점 (Mock 주입으로 테스트는 가능)</li>
+        <li><s><code class="inline">rag.answer_question</code>(약 165줄)이 전 파이프라인을 단일 함수로 수행 — 순환 복잡도 최고점</s> <b>2026-12-03 해결</b>: 색인 확인·범위 필터·후보 수집·판단·응답 변환·일반 답변 단계로 분리 (최대 함수 73줄, 오케스트레이터 20줄)</li>
         <li>등록/색인 함수의 상태 플래그 변수 증가 — 정확성을 위한 의도된 설계이나 가독성 부담</li>
         <li>versions.py의 정규식 버전 파서 밀도가 높음</li>
         <li>린터/포매터 설정(ruff, mypy 등) 부재 — 규칙이 AGENTS.md 문서에만 존재</li>
@@ -390,14 +400,15 @@
     <ul class="list">
       <li><b>즉시 조치 (B)</b>: 키 평문 반환 엔드포인트 제거, CORS 축소, ChatRequest에 group 필드 반영, 1세대 Streamlit·Chroma 잔재·dead .env 키 정리, Dockerfile↔compose↔코드 모델명 통일.</li>
       <li><b>구조 개선 (B)</b>: 루트 실험 스크립트를 scripts/로 이동, 수집 파이프라인을 src/ 한곳으로 통합, 최소한의 pytest 도입.</li>
-      <li><b>상호 보완</b>: B의 Next.js UI를 A의 FastAPI 위에 얹으면(현재 Streamlit 대체) A의 파이프라인 품질 + B의 UX를 결합할 수 있습니다. 반대로 B에 검색 품질이 필요해지면 A의 리랭커·필터·재검색 설계를 이식하는 것이 가장 효율적입니다.</li>
+      <li><b>상호 보완 — 2026-12-01 반영</b>: B의 Next.js UI를 A의 FastAPI 위에 서빙하는 구조로 전환 완료(정적 export 방식). A의 파이프라인 품질과 B 계열의 UX가 결합되었습니다. B에 검색 품질이 필요해지면 A의 리랭커·필터·재검색·JSON 관용 파싱 설계를 이식하는 것이 가장 효율적입니다.</li>
+      <li><b>A 갱신 (2026-12-03)</b>: PDF 직접 업로드, 비문서 39개 정리(문서 50→11 · 청크 4,264→3,727), 모델 워밍업, 0.0.0.0 바인딩으로 LAN 접근 지원 — 전부 실측 검증을 거침. 남은 과제: KMP 600P 전용 매뉴얼 확보, 장비 메타데이터 자동 추출 보강, BGE-M3 sparse 하이브리드 검색.</li>
       <li><b>A의 남은 과제</b>: ruff/mypy 등 린터 도입으로 AGENTS.md 규칙을 도구로 강제하고, answer_question의 단계 분리를 검토.</li>
     </ul>
   </div>
 </section>
 
 <footer>
-  AXBIS RAG 프로젝트 구조 분석 보고서 · 2026-11-30 생성 · 정적 코드 분석 기반 (실행 결과 미포함)
+  AXBIS RAG 프로젝트 구조 분석 보고서 · 2026-11-30 생성 · 2026-12-03 갱신 · 정적 코드 분석 + 실측 검증 포함
 </footer>
 
 </div>

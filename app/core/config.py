@@ -93,6 +93,7 @@ class Settings(BaseSettings):
     document_markdown_directory: str = Field(min_length=1)
     document_jsonl_directory: str = Field(min_length=1)
     document_exports_manifest: str = Field(min_length=1)
+    query_terms_path: str = Field(default="data/query_terms.json")
     document_excluded_directories: list[str]
     document_excluded_files: list[str] = Field(default_factory=list)
     office_powershell_executable: str = Field(min_length=1)
@@ -211,7 +212,7 @@ class Settings(BaseSettings):
         "python_executable", "embedding_model", "reranker_model", "models_directory",
         "manuals_directory", "ui_export_directory",
         "document_source_directory", "document_markdown_directory", "document_jsonl_directory",
-        "document_exports_manifest", "office_powershell_executable",
+        "document_exports_manifest", "office_powershell_executable", "query_terms_path",
         "document_ocr_detection_model", "document_ocr_classification_model", "document_ocr_recognition_model",
         "runtime_install_directory", "runtime_download_directory", "runtime_backup_directory",
     )

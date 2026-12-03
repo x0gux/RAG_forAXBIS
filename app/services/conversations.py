@@ -11,11 +11,20 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.core.config import Settings, settings
 from app.schemas import (
-    ConversationDetailResponse, ConversationListResponse, ConversationSummary, ConversationTurn,
-    LLMMessage, LLMRequest, QuestionRequest, QuestionResponse,
+    ConversationDetailResponse,
+    ConversationSummary,
+    ConversationTurn,
+    LLMMessage,
+    LLMRequest,
+    QuestionRequest,
+    QuestionResponse,
 )
 from app.services import (
-    ConversationNotFoundError, ConversationServiceError, LLMServiceError, RAGInputTooLargeError, rag,
+    ConversationNotFoundError,
+    ConversationServiceError,
+    LLMServiceError,
+    RAGInputTooLargeError,
+    rag,
 )
 from app.services.llm import count_input_tokens, extract_json_object, generate_text
 

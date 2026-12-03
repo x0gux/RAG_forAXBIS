@@ -15,7 +15,10 @@ with (
     from app.core.config import settings
     from app.main import app
     from app.schemas import (
-        ManualCreateResponse, ManualMetadata, ManualSource, ManualSummary,
+        ManualCreateResponse,
+        ManualMetadata,
+        ManualSource,
+        ManualSummary,
     )
     from app.services import ManualConflictError, ManualInputError, manuals
 

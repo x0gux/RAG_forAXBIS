@@ -12,7 +12,10 @@ from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedR
 
 from app.core.config import Settings, settings
 from app.schemas import (
-    ManualCreateRequest, ManualCreateResponse, ManualSource, ManualSummary,
+    ManualCreateRequest,
+    ManualCreateResponse,
+    ManualSource,
+    ManualSummary,
 )
 from app.services import ManualConflictError, ManualInputError, ManualStorageError
 from app.services.indexing import ensure_index, index_key

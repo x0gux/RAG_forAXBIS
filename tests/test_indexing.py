@@ -1,13 +1,13 @@
 """실제 메모리 Qdrant와 가짜 DB로 색인 서명·복구·세대 전환을 검증한다."""
 
-from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 
@@ -26,8 +26,7 @@ with (
 ):
     from app.core.config import Settings
     from app.schemas import ManualChunk, ManualMetadata
-    from app.services import SearchServiceError
-    from app.services import indexing
+    from app.services import SearchServiceError, indexing
 
 
 class IndexRecoveryTests(unittest.TestCase):
@@ -256,9 +255,11 @@ class IndexRecoveryTests(unittest.TestCase):
         """새 벡터 저장이 실패하면 기존 컬렉션과 DB 청크를 교체하지 않는다."""
         self.store_source(b"# Guide\n\nCanonical source.\n")
         old = self.old_index(self.chunks[:1], signature="previous-signature")
-        with patch.object(self.client, "upsert", side_effect=ResponseHandlingException(RuntimeError("private-index-error"))):
-            with self.assertRaises(SearchServiceError) as raised:
-                indexing.ensure_index(self.client, config=self.config)
+        with (
+            patch.object(self.client, "upsert", side_effect=ResponseHandlingException(RuntimeError("private-index-error"))),
+            self.assertRaises(SearchServiceError) as raised,
+        ):
+            indexing.ensure_index(self.client, config=self.config)
         self.assertNotIn("private-index-error", str(raised.exception))
         self.assertEqual(len(self.client.retrieve(old, [str(self.chunks[0].chunk_id)])), 1)
         self.assertFalse(any("INSERT INTO manual_index_state" in call.args[0] for call in self.connection.execute.call_args_list))
@@ -269,9 +270,11 @@ class IndexRecoveryTests(unittest.TestCase):
         """색인 개수 검증이 맞지 않으면 새 세대를 공개하지 않는다."""
         self.store_source(b"# Guide\n\nCanonical source.\n")
         self.old_index(self.chunks[:1], signature="previous-signature")
-        with patch.object(self.client, "count", return_value=SimpleNamespace(count=0)):
-            with self.assertRaises(SearchServiceError):
-                indexing.ensure_index(self.client, config=self.config, connection=self.connection)
+        with (
+            patch.object(self.client, "count", return_value=SimpleNamespace(count=0)),
+            self.assertRaises(SearchServiceError),
+        ):
+            indexing.ensure_index(self.client, config=self.config, connection=self.connection)
         self.assertFalse(any("INSERT INTO manual_index_state" in call.args[0] for call in self.connection.execute.call_args_list))
         self.cursor.executemany.assert_not_called()
 

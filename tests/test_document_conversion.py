@@ -1,13 +1,13 @@
 """문서 변환의 페이지 보존·최신 선택·압축 조사와 명시적인 실패를 검증한다."""
 
-from io import BytesIO
 import hashlib
 import json
-from pathlib import Path
 import tarfile
-from tempfile import TemporaryDirectory
 import unittest
 import zipfile
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import openpyxl
 import pymupdf

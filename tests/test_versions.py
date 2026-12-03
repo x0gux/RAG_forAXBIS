@@ -1,8 +1,8 @@
 """실제 메모리 색인으로 버전 범위와 문서 계열 확인 질문·충돌 응답 계약을 검증한다."""
 
 import os
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 

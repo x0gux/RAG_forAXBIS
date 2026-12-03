@@ -1,9 +1,9 @@
 """외부 전송과 실제 모델 없이 OCR 원문·신뢰도·사설 문자 검출을 검증한다."""
 
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from pydantic import ValidationError
@@ -13,8 +13,7 @@ with (
     patch.dict(os.environ, {"DATABASE_PASSWORD": "offline-ocr-key"}),
 ):
     from app.core.config import Settings
-    from app.services import ManualInputError
-    from app.services import document_ocr
+    from app.services import ManualInputError, document_ocr
 
 
 class DocumentOcrTests(unittest.TestCase):

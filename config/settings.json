@@ -58,6 +58,7 @@
   "document_markdown_directory": "documents/markdown",
   "document_jsonl_directory": "documents/jsonl",
   "document_exports_manifest": "documents/application_exports.json",
+  "query_terms_path": "data/query_terms.json",
   "document_excluded_directories": ["library", "logs", "default_config", "testParamRecovery", "__pycache__", "info", "licenses", "license-generator", "config", "resource", "version"],
   "document_excluded_files": ["kukacode"],
   "office_powershell_executable": "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",

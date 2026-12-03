@@ -1,10 +1,10 @@
 """로컬 OCR 모델로 문서 이미지의 원문·좌표·신뢰도를 보존하여 읽는다."""
 
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 from typing import Annotated, Any
-import unicodedata
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 

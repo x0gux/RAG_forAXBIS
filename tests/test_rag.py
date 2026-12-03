@@ -4,8 +4,8 @@ import json
 import os
 import unittest
 from types import SimpleNamespace
-from uuid import UUID
 from unittest.mock import MagicMock, patch
+from uuid import UUID
 
 from httpx import Headers
 from qdrant_client import QdrantClient, models
@@ -22,11 +22,17 @@ with (
 ):
     from app.core.config import Settings
     from app.schemas import (
-        AnthropicSelection, LLMRequest, LLMResponse, LLMSelection, ManualMetadata, OpenAISelection,
-        QuestionRequest, RankedSource, Source,
+        AnthropicSelection,
+        LLMRequest,
+        LLMResponse,
+        LLMSelection,
+        ManualMetadata,
+        OpenAISelection,
+        QuestionRequest,
+        RankedSource,
+        Source,
     )
-    from app.services import LLMConfigurationError, LLMServiceError, RAGInputTooLargeError, SearchServiceError
-    from app.services import rag
+    from app.services import LLMConfigurationError, LLMServiceError, RAGInputTooLargeError, SearchServiceError, rag
 
 
 class AutomaticRAGTests(unittest.TestCase):
