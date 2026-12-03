@@ -26,6 +26,7 @@ from app.schemas import (
     EquipmentCatalogResponse,
 )
 from app.services import conversations, equipment, llm, manuals
+from app.services.document_conversion import pdf_markdown
 from app.services import ManualInputError
 
 router = APIRouter(prefix=settings.api_prefix)
@@ -51,12 +52,12 @@ def get_llm_models(credentials: LLMProviderCredentials) -> LLMModelsResponse:
     responses={
         409: {"model": ErrorResponse, "description": "같은 Markdown 원문이 이미 등록되어 있습니다."},
         413: {"model": ErrorResponse, "description": "파일이 JSON의 업로드 한도를 초과했습니다."},
-        422: {"description": "파일명이나 UTF-8 Markdown 원문이 올바르지 않습니다."},
+        422: {"description": "파일명이나 Markdown·PDF 원문이 올바르지 않습니다."},
         503: {"model": ErrorResponse, "description": "파일·DB·벡터 색인을 저장하지 못했습니다."},
     },
-    summary="Markdown 업로드와 자동 JSONL·RAG 등록",
+    summary="Markdown·PDF 업로드와 자동 JSONL·RAG 등록",
     description=(
-        "multipart/form-data의 file 필드로 UTF-8 .md 파일 하나만 받습니다. "
+        "multipart/form-data의 file 필드로 UTF-8 .md 또는 텍스트 .pdf 파일 하나를 받습니다. "
         "원문·JSONL·PostgreSQL·Qdrant 등록을 완료한 뒤 201을 반환합니다. "
         "확장자를 제외한 파일명을 문서명으로 사용하며 추가 문서 정보를 받지 않습니다. "
         "제조사·로봇 모델·매뉴얼 버전은 파일명과 문서의 명시 표기에서 자동 추출하고 "
@@ -64,26 +65,35 @@ def get_llm_models(credentials: LLMProviderCredentials) -> LLMModelsResponse:
     ),
 )
 def create_manual(
-    file: Annotated[UploadFile, File(description="복사한 원문을 UTF-8로 저장한 .md 파일")],
+    file: Annotated[UploadFile, File(description="UTF-8로 저장한 .md 파일 또는 텍스트가 있는 .pdf 파일")],
 ) -> ManualCreateResponse:
-    """파일 크기·형식을 검증하고 파일명에서 만든 문서명과 원문을 자동 추출·등록 서비스로 전달한다."""
+    """파일 크기·형식을 검사하고 파일명에서 제목 등을 만들어 자동 메타데이터·청킹 서비스로 전달한다."""
     raw = file.file.read(settings.manual_max_upload_bytes + 1)
     if len(raw) > settings.manual_max_upload_bytes:
         raise HTTPException(
             status_code=413,
-            detail={"code": "upload_too_large", "message": "Markdown 파일이 설정된 업로드 크기 한도를 초과했습니다."},
+            detail={"code": "upload_too_large", "message": "매뉴얼 파일이 등록 업로드 크기 한도를 초과했습니다."},
         )
     filename = file.filename or ""
+    posix_name = PurePosixPath(filename.replace("\\", "/"))
     try:
+        if posix_name.suffix.lower() == ".pdf":
+            # PDF에서 페이지 출처·표를 추출한 Markdown으로 같은 등록 절차를 진행한다.
+            markdown, _, _ = pdf_markdown(raw)
+        else:
+            markdown = raw
         payload = ManualCreateRequest(
-            title=PurePosixPath(filename.replace("\\", "/")).stem,
+            title=posix_name.stem,
             filename=filename,
-            markdown=raw,
+            markdown=markdown,
         )
     except ValidationError as exc:
         errors = exc.errors(include_input=False, include_context=False)
         message = " / ".join(f"{error['loc'][0]}: {error['msg']}" for error in errors)
         raise ManualInputError(message) from None
+    except ValueError as error:
+        # PDF가 암호·이미지 문서여서 변환에 실패하면 등록 대신 422로 안내한다.
+        raise ManualInputError(str(error)) from None
     return manuals.register_manual(payload)
 
 

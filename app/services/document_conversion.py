@@ -130,7 +130,7 @@ def _decode_text(data: bytes) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-def _pdf_markdown(data: bytes) -> tuple[str, int, list[int]]:
+def pdf_markdown(data: bytes) -> tuple[str, int, list[int]]:
     """PDF의 모든 페이지에서 문단·표와 페이지 출처를 추출하고 빈 페이지를 기록한다."""
     if not data.lstrip().startswith(b"%PDF"):
         raise ValueError("표준 PDF가 아닙니다. 보호 문서는 권한이 있는 Adobe에서 PDF로 내보내야 합니다.")
@@ -190,12 +190,13 @@ def _spreadsheet_markdown(data: bytes) -> str:
 
 def convert_documents(
     source_root: Path, output_root: Path, *, excluded_directories: set[str] | None = None,
-    readable_overrides: dict[str, str] | None = None,
+    excluded_files: set[str] | None = None, readable_overrides: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """전체 파일을 조사하고 압축 내부 문서까지 변환한 뒤 중복·이전판을 제외한 목록을 저장한다."""
     source_root = source_root.resolve(strict=True)
     output_root = output_root.resolve()
     excluded = {name.casefold() for name in (excluded_directories or set())}
+    excluded_names = {name.casefold() for name in (excluded_files or set())}
     overrides = readable_overrides or {}
     output_root.mkdir(parents=True, exist_ok=True)
     previous_manifest = None
@@ -226,7 +227,7 @@ def convert_documents(
                     record["readable_export"] = override
                     record["page_count"] = len(set(re.findall(r"<!--\s*page\s*:\s*(\d+)\s*-->", markdown, re.IGNORECASE)))
                 elif suffix == ".pdf":
-                    markdown, record["page_count"], record["empty_pages"] = _pdf_markdown(data)
+                    markdown, record["page_count"], record["empty_pages"] = pdf_markdown(data)
                 elif suffix == ".xlsx":
                     markdown = _spreadsheet_markdown(data)
                 else:
@@ -259,10 +260,15 @@ def convert_documents(
             relative = path.relative_to(source_root).as_posix()
             stat = path.stat()
             excluded_path = any(part.casefold() in excluded for part in path.relative_to(source_root).parts[:-1])
+            excluded_file = path.stem.casefold() in excluded_names
             suffix = path.suffix.casefold()
             archive_suffix = ".tar.gz" if path.name.casefold().endswith(".tar.gz") else suffix
-            data = path.read_bytes() if not excluded_path and suffix in DOCUMENT_EXTENSIONS else None
-            ingest(relative, stat.st_size, stat.st_mtime, data, reason="설정에서 제외한 프로그램·로그·설정·테스트 디렉터리" if excluded_path else "")
+            data = path.read_bytes() if not excluded_path and not excluded_file and suffix in DOCUMENT_EXTENSIONS else None
+            reason = (
+                "설정에서 제외한 프로그램·로그·설정·테스트 디렉터리" if excluded_path
+                else "설정에서 제외한 파일명" if excluded_file else ""
+            )
+            ingest(relative, stat.st_size, stat.st_mtime, data, reason=reason)
             if not excluded_path and archive_suffix in ARCHIVE_EXTENSIONS:
                 archive_inventory = manifest["inventory"][-1]
                 try:
@@ -270,17 +276,25 @@ def convert_documents(
                         with zipfile.ZipFile(path) as archive:
                             for member in archive.infolist():
                                 if not member.is_dir():
-                                    excluded_member = any(part.casefold() in excluded for part in PurePosixPath(member.filename).parts[:-1])
-                                    member_data = archive.read(member) if not excluded_member and PurePosixPath(member.filename).suffix.casefold() in DOCUMENT_EXTENSIONS else None
+                                    member_path = PurePosixPath(member.filename)
+                                    excluded_member = (
+                                        any(part.casefold() in excluded for part in member_path.parts[:-1])
+                                        or member_path.stem.casefold() in excluded_names
+                                    )
+                                    member_data = archive.read(member) if not excluded_member and member_path.suffix.casefold() in DOCUMENT_EXTENSIONS else None
                                     modified = datetime(*member.date_time).timestamp()
-                                    ingest(relative + "!/" + member.filename, member.file_size, modified, member_data, reason="설정에서 제외한 압축 내부 디렉터리" if excluded_member else "")
+                                    ingest(relative + "!/" + member.filename, member.file_size, modified, member_data, reason="설정에서 제외한 압축 내부 디렉터리·파일" if excluded_member else "")
                     elif archive_suffix == ".7z":
                         with py7zr.SevenZipFile(path) as archive:
                             members = [member for member in archive.list() if not member.is_directory]
                             targets = []
                             for member in members:
                                 member_path = PurePosixPath(member.filename.replace("\\", "/"))
-                                if not any(part.casefold() in excluded for part in member_path.parts[:-1]) and member_path.suffix.casefold() in DOCUMENT_EXTENSIONS:
+                                if (
+                                    not any(part.casefold() in excluded for part in member_path.parts[:-1])
+                                    and member_path.stem.casefold() not in excluded_names
+                                    and member_path.suffix.casefold() in DOCUMENT_EXTENSIONS
+                                ):
                                     if member_path.is_absolute() or PureWindowsPath(member.filename).drive or ".." in member_path.parts:
                                         raise ValueError("안전하지 않은 압축 내부 문서 경로입니다.")
                                     targets.append(member.filename)
@@ -296,13 +310,16 @@ def convert_documents(
                             for member in archive:
                                 if member.isfile():
                                     member_path = PurePosixPath(member.name)
-                                    excluded_member = any(part.casefold() in excluded for part in member_path.parts[:-1])
+                                    excluded_member = (
+                                        any(part.casefold() in excluded for part in member_path.parts[:-1])
+                                        or member_path.stem.casefold() in excluded_names
+                                    )
                                     member_data = None
                                     if not excluded_member and member_path.suffix.casefold() in DOCUMENT_EXTENSIONS:
                                         stream = archive.extractfile(member)
                                         if stream is not None:
                                             member_data = stream.read()
-                                    ingest(relative + "!/" + member.name, member.size, member.mtime, member_data, reason="설정에서 제외한 압축 내부 디렉터리" if excluded_member else "")
+                                    ingest(relative + "!/" + member.name, member.size, member.mtime, member_data, reason="설정에서 제외한 압축 내부 디렉터리·파일" if excluded_member else "")
                 except (OSError, ValueError, RuntimeError, tarfile.TarError, zipfile.BadZipFile, py7zr.exceptions.ArchiveError) as error:
                     archive_inventory.update({"status": "failed", "reason": f"압축 파일 조사 실패: {error}"})
 

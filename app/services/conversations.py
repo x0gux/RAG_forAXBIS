@@ -17,7 +17,7 @@ from app.schemas import (
 from app.services import (
     ConversationNotFoundError, ConversationServiceError, LLMServiceError, RAGInputTooLargeError, rag,
 )
-from app.services.llm import count_input_tokens, generate_text
+from app.services.llm import count_input_tokens, extract_json_object, generate_text
 
 CONVERSATION_HISTORY = TypeAdapter(list[ConversationTurn])
 REWRITE_INSTRUCTIONS = """현재 사용자 질문을 검색할 수 있는 독립된 질문 하나로 정리하세요.
@@ -103,7 +103,10 @@ def answer_in_conversation(
                 if context:
                     generated = generate_text(request, selection=payload.llm, config=config)
                     try:
-                        resolved = QuestionRequest.model_validate_json(generated.text)
+                        # 재작성 모델이 JSON 앞뒤에 설명·코드 펜스를 붙여도 본문 객체만 잘라 검증한다.
+                        # 실패 안내에는 원문을 담지 않는다. 질문·대화 내용이 반영될 수 있다.
+                        rewritten_text = extract_json_object(generated.text) or generated.text
+                        resolved = QuestionRequest.model_validate_json(rewritten_text)
                         resolved = resolved.model_copy(update={"llm": payload.llm})
                     except ValidationError:
                         raise LLMServiceError("AI의 후속 질문 정리 응답 형식이 올바르지 않습니다.") from None

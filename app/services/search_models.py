@@ -35,6 +35,10 @@ class LocalSearchModels:
                 raise PipelineNotImplementedError(
                     "로컬 검색 모델 실행에 필요한 requirements-inference.txt의 패키지를 설치해 주세요."
                 ) from None
+            except MemoryError:
+                raise SearchServiceError(
+                    "모델 로딩에 필요한 메모리가 부족합니다. 다른 프로그램을 정리한 뒤 다시 시도해 주세요."
+                ) from None
             except (OSError, RuntimeError, ValueError):
                 raise SearchServiceError("로컬 임베딩 토크나이저를 읽거나 실행하지 못했습니다.") from None
         return count
@@ -89,6 +93,10 @@ class LocalSearchModels:
                 except ImportError:
                     raise PipelineNotImplementedError(
                         "로컬 검색 모델 실행에 필요한 requirements-inference.txt의 패키지를 설치해 주세요."
+                    ) from None
+                except MemoryError:
+                    raise SearchServiceError(
+                        "모델 로딩에 필요한 메모리가 부족합니다. 다른 프로그램을 정리한 뒤 다시 시도해 주세요."
                     ) from None
                 except (OSError, RuntimeError, ValueError):
                     raise SearchServiceError(
@@ -145,6 +153,10 @@ class LocalSearchModels:
                 except ImportError:
                     raise PipelineNotImplementedError(
                         "로컬 검색 모델 실행에 필요한 requirements-inference.txt의 패키지를 설치해 주세요."
+                    ) from None
+                except MemoryError:
+                    raise SearchServiceError(
+                        "모델 로딩에 필요한 메모리가 부족합니다. 다른 프로그램을 정리한 뒤 다시 시도해 주세요."
                     ) from None
                 except (OSError, RuntimeError, ValueError):
                     raise SearchServiceError(

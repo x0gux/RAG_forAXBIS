@@ -25,6 +25,7 @@ class CommonLLMTests(unittest.TestCase):
         """등록 키를 격리하고 테스트 모델 및 공통 메시지를 준비한다."""
         self.config = Settings(
             _env_file=None, llm_api_key=None, openai_api_key=None, anthropic_api_key=None,
+            gemini_api_key=None, nvidia_api_key=None,
         )
         self.request = LLMRequest(messages=[LLMMessage(role="user", content="Explain the manual.")])
         self.openai = OpenAISelection(model="offline-openai", api_key="sk-ui-openai", reasoning_effort="low")

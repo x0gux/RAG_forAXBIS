@@ -36,6 +36,17 @@ def _contents(request: LLMRequest) -> dict[str, Any]:
     return payload
 
 
+def _error_detail(response: httpx.Response) -> str:
+    """Google 오류 본문에서 원인 파악에 필요한 상태·안내만 골라 덧붙일 문구를 만든다."""
+    try:
+        error = response.json().get("error", {})
+    except ValueError:
+        return ""
+    parts = [str(error.get(key, "")).strip() for key in ("status", "message")]
+    parts = [part for part in parts if part]
+    return " / ".join(parts)[:240]
+
+
 def _request_json(
     method: str, url: str, api_key: SecretStr, body: dict[str, Any], *, config: Settings = settings,
 ) -> dict[str, Any]:
@@ -66,10 +77,12 @@ def _request_json(
                 "Gemini API에 연결하지 못했습니다. 네트워크·프록시·TLS 설정을 확인해 주세요."
             ) from None
         reason = reasons.get(status, "Gemini API가 요청을 처리하지 못했습니다.")
-        # 응답 원문은 키나 입력 내용을 포함할 수 있으므로 고정 안내만 사용한다.
+        # 오류 원문은 키나 질문 내용을 담지 않는 Google 표준 상태·메시지 필드만 추려 표시한다.
+        detail = _error_detail(exc.response)
+        suffix = f" ({detail})" if detail else ""
         raise LLMServiceError(
-            f"Gemini API 요청에 실패했습니다. (HTTP {status}) {reason}"
-        ) from None
+            f"Gemini API 요청에 실패했습니다. (HTTP {status}) {reason}{suffix}"
+        ) from exc
     return response.json()
 
 

@@ -86,6 +86,7 @@ class Settings(BaseSettings):
     reranker_max_length: int = Field(ge=1)
     reranker_batch_size: int = Field(ge=1)
     model_device: str = Field(min_length=1)
+    model_warmup_on_start: bool = False
 
     manuals_directory: str = Field(min_length=1)
     document_source_directory: str = Field(min_length=1)
@@ -93,6 +94,7 @@ class Settings(BaseSettings):
     document_jsonl_directory: str = Field(min_length=1)
     document_exports_manifest: str = Field(min_length=1)
     document_excluded_directories: list[str]
+    document_excluded_files: list[str] = Field(default_factory=list)
     office_powershell_executable: str = Field(min_length=1)
     document_export_timeout_seconds: int = Field(ge=1)
     document_ocr_detection_model: str = Field(min_length=1)

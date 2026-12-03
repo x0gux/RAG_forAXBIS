@@ -1,5 +1,8 @@
 """FastAPI에 공통 API와 예외 응답을 제공하고 React UI 빌드 결과를 함께 서빙한다."""
 
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -14,6 +17,18 @@ from app.services import (
     ManualConflictError, ManualInputError, ManualStorageError,
     RAGInputTooLargeError, SearchServiceError,
 )
+from app.services.model_warmup import start_model_warmup
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """설정이 허용하면 시작 직후 백그라운드로 검색 모델을 미리 읽는다."""
+    if settings.model_warmup_on_start:
+        start_model_warmup()
+    yield
+
 
 app = FastAPI(
     title=settings.app_name,
@@ -23,6 +38,7 @@ app = FastAPI(
         "장비 매뉴얼을 자동 검색·재정렬하고 근거에 따라 답변합니다. "
         "Markdown 업로드는 원문을 보관하고 JSONL 변환·DB 저장·벡터 색인을 수행합니다."
     ),
+    lifespan=lifespan,
 )
 app.include_router(router)
 
@@ -70,6 +86,7 @@ async def service_error(
     ),
 ) -> JSONResponse:
     """입력·매뉴얼·검색·AI·대화 저장 오류를 원문 노출 없이 HTTP 응답으로 전달한다."""
+    logger.warning("service_error: %s: %s", type(exc).__name__, exc, exc_info=True)
     if isinstance(exc, LLMInputError):
         status, code = 422, "invalid_llm_selection"
     elif isinstance(exc, RAGInputTooLargeError):

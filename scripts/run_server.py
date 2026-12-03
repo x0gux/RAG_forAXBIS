@@ -1,5 +1,6 @@
 """전용 런타임과 DB를 먼저 준비하고 설정한 주소에서 통합 서버를 실행한다."""
 
+import socket
 import subprocess
 
 from contextlib import closing
@@ -38,10 +39,23 @@ def main() -> None:
                     "React UI 빌드 결과가 없습니다. ui-next에서 npm install과 npm run build를 실행해 주세요."
                 )
             server_url = str(config.server_url).rstrip("/")
+            bind_host = config.server_url.host.strip("[]")
             print(f"Main: {server_url}{config.main_path.rstrip('/')}/", flush=True)
             print(f"API docs: {server_url}{config.docs_path}", flush=True)
+            if bind_host == "0.0.0.0":
+                # 전체 인터페이스 바인딩 시 다른 기기가 접속할 주소를 함께 알려준다.
+                try:
+                    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+                        probe.connect(("8.8.8.8", 80))
+                        print(
+                            f"LAN: http://{probe.getsockname()[0]}:{config.server_url.port}"
+                            f"{config.main_path.rstrip('/')}/",
+                            flush=True,
+                        )
+                except OSError:
+                    pass
             uvicorn.run(
-                "app.main:app", host=config.server_url.host.strip("[]"),
+                "app.main:app", host=bind_host,
                 port=config.server_url.port, reload=config.server_reload,
             )
     except RuntimeError as exc:

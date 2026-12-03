@@ -31,7 +31,7 @@ const KEY_PLACEHOLDERS: Record<string, string> = {
 /**
  * 설정 모달
  * - 일반 탭: A 서버 계약의 LLM 연결 절차 (제공자 → 키 → 연결 → 모델·추론 수준)
- * - 데이터 탭: Markdown 매뉴얼 등록 (POST /manuals, 단일 .md 파일)
+ * - 데이터 탭: Markdown·PDF 매뉴얼 등록 (POST /manuals, 단일 .md·.pdf 파일)
  */
 export default function SettingsModal({
   isOpen,
@@ -286,7 +286,7 @@ export default function SettingsModal({
                 </p>
               </div>
 
-              {/* Markdown 업로드 */}
+              {/* 매뉴얼 업로드 */}
               <div className="space-y-2">
                 <label className="text-xs font-medium text-[#ababab] tracking-wide">
                   매뉴얼 업로드
@@ -294,7 +294,7 @@ export default function SettingsModal({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".md"
+                  accept=".md,.pdf"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0]
@@ -315,7 +315,7 @@ export default function SettingsModal({
                   ) : (
                     <>
                       <Upload className="w-4 h-4" />
-                      <span>Markdown 파일 선택 (.md)</span>
+                      <span>매뉴얼 파일 선택 (.md, .pdf)</span>
                     </>
                   )}
                 </button>

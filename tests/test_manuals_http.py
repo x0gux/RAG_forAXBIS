@@ -92,6 +92,54 @@ class ManualsHTTPTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409, response.text)
         self.assertEqual(response.json()["detail"]["code"], "manual_already_exists")
 
+    def test_pdf_upload_converts_and_registers(self) -> None:
+        """PDF 업로드는 페이지 출처를 남긴 Markdown으로 변환되어 등록 절차로 전달된다."""
+        import pymupdf
+
+        document = pymupdf.open()
+        page = document.new_page()
+        page.insert_text((72, 72), "KMP 600P manual text")
+        raw = document.tobytes()
+        response_body = ManualCreateResponse(
+            manual_id=uuid4(), page_count=1, chunk_count=1,
+            source_path="x/source.md", jsonl_path="x/chunks.jsonl", metadata=ManualMetadata(),
+        )
+        with patch.object(manuals, "register_manual", return_value=response_body) as register:
+            result = self.client.post(
+                self.base + "/manuals", files={"file": ("kmp600p.pdf", raw, "application/pdf")},
+            )
+        self.assertEqual(result.status_code, 201, result.text)
+        payload = register.call_args.args[0]
+        self.assertEqual(payload.title, "kmp600p")
+        self.assertIn("<!-- page: 1 -->", payload.markdown)
+        self.assertIn("KMP 600P manual text", payload.markdown)
+
+    def test_encrypted_pdf_upload_is_rejected_with_guidance(self) -> None:
+        """암호 PDF는 변환에 실패하며 422 안내로 거부된다."""
+        import pymupdf
+
+        document = pymupdf.open()
+        document.new_page()
+        raw = document.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="secret", user_pw="secret")
+        result = self.client.post(
+            self.base + "/manuals", files={"file": ("locked.pdf", raw, "application/pdf")},
+        )
+        self.assertEqual(result.status_code, 422, result.text)
+        self.assertIn("암호", result.json()["detail"]["message"])
+
+    def test_textless_pdf_upload_is_rejected_with_guidance(self) -> None:
+        """텍스트가 없는 PDF는 422 안내로 거부된다."""
+        import pymupdf
+
+        document = pymupdf.open()
+        document.new_page()
+        raw = document.tobytes()
+        result = self.client.post(
+            self.base + "/manuals", files={"file": ("scan.pdf", raw, "application/pdf")},
+        )
+        self.assertEqual(result.status_code, 422, result.text)
+        self.assertIn("OCR", result.json()["detail"]["message"])
+
 
 if __name__ == "__main__":
     unittest.main()

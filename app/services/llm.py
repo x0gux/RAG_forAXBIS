@@ -27,6 +27,34 @@ TOKEN_COUNT = TypeAdapter(Annotated[int, Field(strict=True, ge=0)])
 SELECTION = TypeAdapter(LLMSelection)
 
 
+def extract_json_object(text: str) -> str | None:
+    """모델이 덧붙인 설명·코드 펜스 사이에서 첫 균형 잡힌 JSON 객체만 잘라낸다."""
+    depth = 0
+    start: int | None = None
+    in_string = False
+    escaped = False
+    for index, character in enumerate(text):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+            continue
+        if character == '"':
+            in_string = True
+        elif character == "{":
+            if depth == 0:
+                start = index
+            depth += 1
+        elif character == "}" and depth > 0:
+            depth -= 1
+            if depth == 0 and start is not None:
+                return text[start:index + 1]
+    return None
+
+
 def get_providers(*, config: Settings = settings) -> LLMProvidersResponse:
     """비밀값 없이 제공자별 등록 여부와 자동 선택할 제공자를 반환한다."""
     configuration_error = None

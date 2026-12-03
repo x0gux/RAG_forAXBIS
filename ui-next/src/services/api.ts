@@ -110,7 +110,7 @@ export const deleteConversation = async (sessionId: string): Promise<void> => {
 }
 
 /**
- * Markdown 매뉴얼 등록 (POST /manuals, multipart 단일 .md 파일)
+ * Markdown·PDF 매뉴얼 등록 (POST /manuals, multipart 단일 .md·.pdf 파일)
  * - 원문·JSONL·DB·벡터 색인 등록이 모두 끝나야 201을 반환한다
  * - 같은 내용이 이미 등록되어 있으면 409로 거부되어 다시 색인되지 않는다
  */

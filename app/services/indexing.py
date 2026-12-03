@@ -212,8 +212,11 @@ def ensure_index(
     except (
         psycopg.Error, OSError, ValidationError, ManualInputError, PipelineNotImplementedError,
         UnexpectedResponse, ResponseHandlingException, httpx.HTTPError,
-    ):
-        raise SearchServiceError("검색 색인을 확인하거나 복구하지 못했습니다. 원본·DB·벡터 저장소와 모델 설정을 확인해 주세요.") from None
+    ) as error:
+        # 원인 예외를 함께 남겨 저장소 점검 실패의 실제 지점을 로그에서 확인할 수 있게 한다.
+        raise SearchServiceError(
+            "검색 색인을 확인하거나 복구하지 못했습니다. 원본·DB·벡터 저장소와 모델 설정을 확인해 주세요."
+        ) from error
     return collection, manual_ids
 
 

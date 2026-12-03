@@ -176,6 +176,30 @@ class AutomaticRAGTests(unittest.TestCase):
         self.assertEqual(second.must, [first])
         self.assertEqual(second.must_not[0].has_id, [str(self.sources[0].chunk_id)])
 
+    def test_misused_clarification_falls_back_to_additional_search(self) -> None:
+        """충돌 출처 없이 채운 확인 질문은 무시하고 추가 검색으로 진행한다."""
+        self.client.scroll.return_value = ([SimpleNamespace(payload={"metadata": {
+            "manufacturers": ["Offline Robotics"], "robot_models": ["R-10"],
+        }})], None)
+        self.client.query_points.side_effect = [
+            SimpleNamespace(points=self.points[:1]), SimpleNamespace(points=self.points[1:2]),
+        ]
+        misused = {
+            "sufficient": False, "answer": None, "source_ids": [],
+            "next_query": "R-10 데이터 제공 기능을 알려주세요.",
+            "clarification": "소스가 라이선스 문서와 기술 문서로 섞여 있어 확인이 필요합니다.",
+            "conflict_source_ids": [],
+        }
+        self.generate.side_effect = [
+            LLMResponse(text=json.dumps(misused)),
+            LLMResponse(text=json.dumps(self.sufficient)),
+        ]
+        result = rag.answer_question(
+            QuestionRequest(question="Offline Robotics R-10 제공 기능"), config=self.config,
+        )
+        self.assertEqual(result.answer_mode, "manual")
+        self.assertEqual(result.answer, self.sufficient["answer"])
+
     def test_keyword_and_dense_candidates_share_one_budget(self) -> None:
         """정확 검색과 벡터 후보를 중복 없이 합치고 전체 후보 한도를 넘기지 않는다."""
         self.client.query_points.return_value = SimpleNamespace(points=self.points[:3])

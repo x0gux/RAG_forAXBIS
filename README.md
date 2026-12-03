@@ -63,8 +63,9 @@ python -m scripts.run_server
 | Qdrant 접속·컬렉션·벡터 | `qdrant_url`, `qdrant_collection`, `qdrant_vector_size`, `qdrant_distance` |
 | 로컬 모델 경로·다운로드 버전 | `embedding_model`, `reranker_model`, `models_directory`, `model_revisions` |
 | 로컬 추론 장치·입력 길이·배치 | `model_device`, `embedding_max_length`, `reranker_max_length`, `reranker_batch_size` |
+| 시작 시 모델 워밍업 여부 | `model_warmup_on_start` |
 | Markdown 보관·업로드·분할·색인 | `manuals_directory`, `manual_max_upload_bytes`, `manual_chunk_max_characters`, `manual_table_max_characters`, `manual_index_batch_size` |
-| 폴더 문서 일괄 변환·등록 | `document_source_directory`, `document_markdown_directory`, `document_jsonl_directory`, `document_exports_manifest`, `document_excluded_directories` |
+| 폴더 문서 일괄 변환·등록 | `document_source_directory`, `document_markdown_directory`, `document_jsonl_directory`, `document_exports_manifest`, `document_excluded_directories`, `document_excluded_files` |
 | 장비 목록 조회·자동 검색 후보·토큰·재검색 한도 | `rag_*` |
 | 대화 보관 수·유효 시간·후속 질문 재작성 한도 | `conversation_max_turns`, `conversation_ttl_seconds`, `conversation_rewrite_max_tokens` |
 | 색인 점검 주기·동시 작업 잠금 제한 | `index_check_interval_seconds`, `index_lock_timeout_ms` |
@@ -158,7 +159,7 @@ python -m scripts.check_databases --qdrant-only --initialize-qdrant
 | `index_check_interval_seconds` | `60` | 같은 지문의 전체 색인 점검 간격 |
 | `index_lock_timeout_ms` | `5000` | 색인·등록 작업의 PostgreSQL 잠금 대기 제한 |
 
-모델 등 지문에 해당하는 설정이 바뀌면 점검 간격을 기다리지 않고 재구축을 판단합니다. 등록 문서가 있는데 검색 색인이 비어 있으면 간격과 관계없이 즉시 다시 점검하고, 복구하지 못하면 일반 답변 대신 `503`으로 알립니다. 색인 점검·재구축과 등록·보상 삭제는 같은 PostgreSQL advisory 잠금을 사용해 동시에 상태를 바꾸지 않습니다. 처음 수행하는 질문·등록 요청은 복구를 기다릴 수 있고, 잠금이나 파일·DB·모델·Qdrant 처리 실패는 `503`으로 알립니다. 서버 시작 시 모델을 읽거나 백그라운드 작업을 실행하지 않으며, 등록 문서가 없는 점검에서는 임베딩 모델을 읽지 않습니다. 복구 버튼이나 다른 UI 입력은 추가하지 않습니다.
+모델 등 지문에 해당하는 설정이 바뀌면 점검 간격을 기다리지 않고 재구축을 판단합니다. 등록 문서가 있는데 검색 색인이 비어 있으면 간격과 관계없이 즉시 다시 점검하고, 복구하지 못하면 일반 답변 대신 `503`으로 알립니다. 색인 점검·재구축과 등록·보상 삭제는 같은 PostgreSQL advisory 잠금을 사용해 동시에 상태를 바꾸지 않습니다. 처음 수행하는 질문·등록 요청은 복구를 기다릴 수 있고, 잠금이나 파일·DB·모델·Qdrant 처리 실패는 `503`으로 알립니다. 색인 점검 자체는 시작 시 백그라운드 작업을 실행하지 않고, 등록 문서가 없는 점검에서는 임베딩 모델을 읽지 않습니다. 복구 버튼이나 다른 UI 입력은 추가하지 않습니다.
 
 재구축이 실패하면 활성 상태를 전환하지 않고 오류를 반환합니다. 실패한 세대의 미사용 파일·컬렉션도 남을 수 있으며 자동으로 삭제하지 않습니다. 사용 여부를 확인한 뒤 운영자가 별도로 정리해야 합니다.
 
@@ -189,7 +190,7 @@ Qdrant에 문단·표 단위의 벡터를 저장할 때 각 포인트의 ID는 `
 | --- | --- | --- |
 | GET | `main_path` | 채팅·매뉴얼 등록·세션 관리를 제공하는 React 화면 |
 | GET | `health_path` | 서버 생존 확인. DB·모델 연결은 검사하지 않음 |
-| POST | `api_prefix` + `/manuals` | Markdown 파일을 JSONL로 변환하고 DB·검색 색인 완료 후 `201` 반환 |
+| POST | `api_prefix` + `/manuals` | Markdown·PDF 파일을 변환해 JSONL로 만들고 DB·검색 색인 완료 후 `201` 반환 |
 | GET | `api_prefix` + `/manuals/documents` | 등록되어 검색 대상에 포함된 매뉴얼을 최근 등록 순으로 반환 |
 | GET | `api_prefix` + `/manuals/sources` | 데이터 폴더의 `.md` 파일을 이름 순으로 내용 해시 등록 여부와 함께 반환 |
 | POST | `api_prefix` + `/manuals/import` | 데이터 폴더의 Markdown을 업로드 없이 같은 절차로 등록 후 `201` 반환 |
@@ -204,7 +205,7 @@ Qdrant에 문단·표 단위의 벡터를 저장할 때 각 포인트의 ID는 `
 
 위 화면 경로는 `main_path` 설정을 따릅니다. 설정한 `docs_path`에서 API 요청 형식을 확인하고 **Try it out**으로 호출할 수 있습니다. 업로드 예시는 [manual.md](examples/manual.md), 질문 JSON 예시는 [question.json](examples/question.json)에 있습니다.
 
-UI는 접속한 서버 주소로 API를 호출합니다. 설정 모달의 **AI 연결 탭**에서 **AI 제공자 선택 → API 키 입력 → 연결 → 모델·추론 수준 선택** 순서로 연결한 뒤 질문을 보냅니다. 등록된 키가 있으면 해당 제공자에 등록 키 표시를 하고, 키 입력란을 비워 두면 등록 키로 연결합니다. 키는 비밀번호 입력란으로 받으며 이 브라우저 세션에서만 사용됩니다. 제공자나 입력 키를 바꾸면 이전 연결과 선택한 모델·추론 수준을 초기화하고 다시 연결합니다. 추론 수준의 **자동 (모델 기본값)**은 요청에서 해당 옵션을 생략하며, 지원하지 않는 모델에는 추론 수준 선택을 비활성화합니다. 일반 답변이면 등록된 매뉴얼 없이 생성한 답변임을 알립니다. **매뉴얼 등록 탭**은 데이터 폴더(`document_markdown_directory`)의 `.md` 파일을 목록으로 보여 주고 등록되지 않은 파일만 클릭해 등록할 수 있게 하며, 이미 등록된 파일은 **등록됨**으로 표시해 다시 색인하지 않습니다. 파일을 직접 올릴 때는 UTF-8 `.md` 파일 하나만 받으며 문서명·제조사·장비 모델·언어 입력란이 없습니다. 문서명은 확장자를 제외한 파일명으로 자동 생성합니다. API도 `multipart/form-data`의 `file` 필드만 사용하며, Markdown에 front matter가 필요하지 않습니다.
+UI는 접속한 서버 주소로 API를 호출합니다. 설정 모달의 **AI 연결 탭**에서 **AI 제공자 선택 → API 키 입력 → 연결 → 모델·추론 수준 선택** 순서로 연결한 뒤 질문을 보냅니다. 등록된 키가 있으면 해당 제공자에 등록 키 표시를 하고, 키 입력란을 비워 두면 등록 키로 연결합니다. 키는 비밀번호 입력란으로 받으며 이 브라우저 세션에서만 사용됩니다. 제공자나 입력 키를 바꾸면 이전 연결과 선택한 모델·추론 수준을 초기화하고 다시 연결합니다. 추론 수준의 **자동 (모델 기본값)**은 요청에서 해당 옵션을 생략하며, 지원하지 않는 모델에는 추론 수준 선택을 비활성화합니다. 일반 답변이면 등록된 매뉴얼 없이 생성한 답변임을 알립니다. **매뉴얼 등록 탭**은 데이터 폴더(`document_markdown_directory`)의 `.md` 파일을 목록으로 보여 주고 등록되지 않은 파일만 클릭해 등록할 수 있게 하며, 이미 등록된 파일은 **등록됨**으로 표시해 다시 색인하지 않습니다. 파일을 직접 올릴 때는 UTF-8 `.md` 파일 또는 텍스트를 추출할 수 있는 `.pdf` 파일 하나를 받으며 문서명·제조사·장비 모델·언어 입력란이 없습니다. PDF는 페이지 출처·표를 추출한 Markdown으로 변환한 뒤 같은 절차로 등록하고, 스캔·이미지·암호 PDF는 422 안내로 거부합니다. 문서명은 확장자를 제외한 파일명으로 자동 생성합니다. API도 `multipart/form-data`의 `file` 필드만 사용하며, Markdown에 front matter가 필요하지 않습니다.
 
 질문 요청은 필수 `question`과 선택 항목 `llm`, `session_id`를 받습니다. `{"question": "통신 설정에 필요한 파라미터를 알려줘."}`처럼 `llm`을 생략하면 등록 키로 제공자를 선택하고 조회한 첫 모델과 모델 기본 추론 수준을 사용합니다. Claude 모델 목록은 Sonnet을 먼저 보여 줍니다. `llm`을 지정하면 해당 질문의 후속 질문 재작성·입력 토큰 계산·근거 판단·답변 생성에 동일한 선택을 적용하며, 다른 사용자나 서버 전체의 설정을 바꾸지 않습니다. 요청 예시는 아래 AI 선택 절을 참고하세요.
 
@@ -219,7 +220,7 @@ UI는 접속한 서버 주소로 API를 호출합니다. 설정 모달의 **AI �
 | `200` | 매뉴얼 답변·확인 질문·근거 부족 안내 또는 등록 문서가 없을 때 일반 AI 답변 |
 | `201` | 원본·JSONL·PostgreSQL 저장과 Qdrant 색인 완료 |
 | `409` | 같은 Markdown 원문이 이미 등록됨 |
-| `413` | Markdown 파일이 업로드 크기 한도를 초과함 |
+| `413` | 매뉴얼 파일이 업로드 크기 한도를 초과함 |
 | `422` | 요청 형식·모델·추론 수준·파일 인코딩·분할 한도 오류 또는 질문 입력 토큰 한도 초과 |
 | `501` | 필요한 추론 의존성이 미설치된 경우 등 미구현 기능 |
 | `502` | AI 모델 목록 조회·생성 API 호출·응답 처리 실패 |
@@ -354,7 +355,7 @@ JSONL은 한 줄에 `ManualChunk` 하나를 저장합니다. `content`의 줄바
 
 | 설정 | 현재 값 | 역할 |
 | --- | --- | --- |
-| `manual_max_upload_bytes` | `10485760` | 파일 크기 한도 10 MiB |
+| `manual_max_upload_bytes` | `134217728` | 파일 크기 한도 128 MiB |
 | `manual_chunk_max_characters` | `1000` | 일반 본문 분할 문자 한도 |
 | `manual_table_max_characters` | `1800` | 헤더를 포함한 표 분할 문자 한도 |
 | `manual_index_batch_size` | `8` | Qdrant에 저장할 배치 크기 |
@@ -489,7 +490,7 @@ python -m scripts.download_models
 
 추론은 [app/services/search_models.py](app/services/search_models.py)에 연결되어 있습니다. 임베딩은 CLS 토큰을 L2 정규화하고 재정렬 점수는 sigmoid로 정규화합니다. 모델과 토크나이저는 로컬 파일만 읽으며 원격 코드는 실행하지 않습니다.
 
-현재 `model_device`는 `cpu`, 두 모델의 최대 입력 길이는 각각 512토큰, 재정렬 배치 크기는 2입니다. 처음 색인 복구·등록·검색에 모델이 필요할 때 읽는 시간이 추가되며 이후 요청에서 재사용합니다. 서버 시작이나 PostgreSQL 등록 문서가 없는 점검에서는 모델을 읽지 않습니다. 추론 의존성은 `requirements-inference.txt`에서 관리합니다.
+현재 `model_device`는 `cpu`, 두 모델의 최대 입력 길이는 각각 512토큰, 재정렬 배치 크기는 2입니다. 처음 색인 복구·등록·검색에 모델이 필요할 때 읽는 시간이 추가되며 이후 요청에서 재사용합니다. `model_warmup_on_start`가 켜져 있으면 서버 시작 직후 등록 문서 수를 확인하고, 문서가 있을 때 백그라운드 스레드가 두 모델을 미리 읽어 첫 질문의 로딩 지연과 메모리 부족 실패를 줄입니다. 읽기에 실패하면 일정 간격으로 재시도하고 콘솔에 진행을 남기며, 등록 문서가 없거나 저장소를 확인하지 못하면 건너뜁니다. PostgreSQL 등록 문서가 없는 점검에서는 모델을 읽지 않습니다. 추론 의존성은 `requirements-inference.txt`에서 관리합니다.
 
 ## 파일 구조
 
@@ -520,6 +521,7 @@ app/
     markdown.py
     rag.py
     search_models.py
+    model_warmup.py
 ui-next/                # React UI 소스(Next.js), node_modules·.next·out은 Git 제외
 examples/
   manual.md

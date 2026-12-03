@@ -21,6 +21,8 @@ with (
         "LLM_API_KEY": "test-model-key",
         "OPENAI_API_KEY": "",
         "ANTHROPIC_API_KEY": "",
+        "GEMINI_API_KEY": "",
+        "NVIDIA_API_KEY": "",
     }),
 ):
     from app.core.config import PROJECT_ROOT, Settings
@@ -45,6 +47,8 @@ class JsonConfigurationTests(unittest.TestCase):
             "LLM_API_KEY": "test-model-key",
             "OPENAI_API_KEY": "",
             "ANTHROPIC_API_KEY": "",
+            "GEMINI_API_KEY": "",
+            "NVIDIA_API_KEY": "",
         })
         environment.start()
         self.addCleanup(environment.stop)

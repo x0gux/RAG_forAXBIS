@@ -55,6 +55,7 @@ def main() -> None:
             manifest = convert_documents(
                 Path(settings.document_source_directory), markdown_root,
                 excluded_directories=set(settings.document_excluded_directories),
+                excluded_files=set(settings.document_excluded_files),
                 readable_overrides=overrides,
             )
         selected = [record for record in manifest["documents"] if record["status"] == "selected"]

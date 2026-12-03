@@ -13,10 +13,18 @@ class ApiModel(BaseModel):
 
 
 def check_markdown_filename(value: str) -> str:
-    """경로 구분자를 제거하고 Markdown 확장자와 정상 파일명을 확인한다."""
+    """업로드 경로를 제거하고 Markdown 확장자인 파일명을 확인한다."""
     name = PurePosixPath(value.replace("\\", "/")).name
     if "\x00" in name or PurePosixPath(name).suffix.lower() != ".md":
-        raise ValueError("확장자가 .md인 Markdown 파일을 올려 주세요.")
+        raise ValueError("확장자가 .md인 Markdown 파일만 업로드해 주세요.")
+    return name
+
+
+def check_manual_filename(value: str) -> str:
+    """업로드 경로를 제거하고 매뉴얼 지원 확장자(.md·.pdf)인 파일명을 확인한다."""
+    name = PurePosixPath(value.replace("\\", "/")).name
+    if "\x00" in name or PurePosixPath(name).suffix.lower() not in {".md", ".pdf"}:
+        raise ValueError("확장자가 .md 또는 .pdf인 매뉴얼 파일만 업로드할 수 있습니다.")
     return name
 
 
@@ -39,8 +47,8 @@ class ManualCreateRequest(ApiModel):
     @field_validator("filename")
     @classmethod
     def validate_markdown_filename(cls, value: str) -> str:
-        """업로드 경로를 제거하고 Markdown 확장자와 정상 파일명을 확인한다."""
-        return check_markdown_filename(value)
+        """업로드한 경로를 제거하고 매뉴얼 지원 확장자인 파일명을 확인한다."""
+        return check_manual_filename(value)
 
     @field_validator("markdown", mode="before")
     @classmethod
@@ -110,14 +118,14 @@ class ManualListResponse(ApiModel):
 
 
 class ManualImportRequest(ApiModel):
-    """데이터 폴더에서 등록할 Markdown 파일 이름을 검증한다."""
+    """데이터 폴더의 Markdown 파일 이름을 검증한다."""
 
     filename: str = Field(min_length=1)
 
     @field_validator("filename")
     @classmethod
     def validate_markdown_filename(cls, value: str) -> str:
-        """폴더 이동 경로를 제거하고 Markdown 확장자만 허용한다."""
+        """업로드 경로를 제거하고 Markdown 확장자인 파일명을 확인한다."""
         return check_markdown_filename(value)
 
 
@@ -340,6 +348,9 @@ class RankedSource(ApiModel):
 
 class RAGDecision(ApiModel):
     """근거 충분성·답변·재검색 또는 상충 출처를 동반한 확인 질문을 검증한다."""
+
+    # 모델 출력은 신뢰할 수 없는 입력이므로 정의되지 않은 필드는 무시하고 필요한 계약만 검증한다.
+    model_config = ConfigDict(extra="ignore")
 
     sufficient: bool
     answer: str | None = Field(..., min_length=1)
