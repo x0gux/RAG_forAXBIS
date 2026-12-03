@@ -1,7 +1,9 @@
 """메모리 검색 저장소로 코드 식별자 검색의 일치·범위·순위와 후보 한도를 검증한다."""
 
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from qdrant_client import QdrantClient, models
@@ -131,6 +133,29 @@ class KeywordSearchTests(unittest.TestCase):
         self.assertEqual([call.kwargs["offset"] for call in scroll.call_args_list], [None, 3, 5])
         self.assertTrue(all(call.kwargs["limit"] == 2 for call in scroll.call_args_list))
         self.assertTrue(all(call.kwargs["with_vectors"] is False for call in scroll.call_args_list))
+
+    def test_dictionary_synonyms_bridge_vocabulary_gap(self) -> None:
+        """사용자 표현(SafePLC)이 사전을 통해 매뉴얼 용어(safety PLC)로 확장되어 본문을 찾는다."""
+        self.add_points([
+            {"content": "Ensure that the correct type of safety PLC for the KMP is selected."},
+            {"content": "무관한 본문입니다."},
+        ])
+        question = "SafePLC에 걸려서 멈춰요"
+        with tempfile.TemporaryDirectory(prefix="llmrag-terms-") as directory:
+            missing = Settings(
+                _env_file=None, rag_catalog_batch_size=2,
+                query_terms_path=str(Path(directory) / "missing.json"),
+            )
+            self.assertEqual(find_keyword_points(
+                question, self.target, self.client, self.collection, None, 10, config=missing,
+            ), [])
+            dictionary = Path(directory) / "terms.json"
+            dictionary.write_text('{"safeplc": ["safety PLC"]}', encoding="utf-8")
+            config = Settings(_env_file=None, rag_catalog_batch_size=2, query_terms_path=str(dictionary))
+            points = find_keyword_points(
+                question, self.target, self.client, self.collection, None, 10, config=config,
+            )
+        self.assertEqual([point.id for point in points], [1])
 
 
 if __name__ == "__main__":

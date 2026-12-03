@@ -1,0 +1,6 @@
+{
+  "safeplc": ["safety PLC", "safety controller", "SICK PLC"],
+  "kmp600p": ["KMP 600P"],
+  "kmp1500p": ["KMP 1500P"],
+  "kmp400i": ["KMP 400i"]
+}

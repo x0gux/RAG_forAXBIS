@@ -93,7 +93,7 @@ class Settings(BaseSettings):
     document_markdown_directory: str = Field(min_length=1)
     document_jsonl_directory: str = Field(min_length=1)
     document_exports_manifest: str = Field(min_length=1)
-    query_terms_path: str = Field(default="data/query_terms.json")
+    query_terms_path: str = Field(default="config/query_terms.json")
     document_excluded_directories: list[str]
     document_excluded_files: list[str] = Field(default_factory=list)
     office_powershell_executable: str = Field(min_length=1)

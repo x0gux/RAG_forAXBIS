@@ -23,8 +23,8 @@ from app.services.context import expand_neighbors
 from app.services.equipment import equipment_filter, identify_equipment
 from app.services.indexing import ensure_index
 from app.services.keyword_search import find_keyword_points
-from app.services.query_expansion import expanded_query
 from app.services.llm import count_input_tokens, extract_json_object, generate_text
+from app.services.query_expansion import expanded_query
 from app.services.search_models import search_models
 from app.services.versions import version_clarification, version_filter
 

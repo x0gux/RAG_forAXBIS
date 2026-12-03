@@ -42,7 +42,8 @@ class QueryExpansionTests(unittest.TestCase):
     def test_matched_synonyms_deduplicates_and_skips_known_terms(self) -> None:
         """동의어 중복은 제거하고 질문에 이미 있는 표현은 덧붙이지 않는다."""
         terms = {"kmp600p": ["KMP 600P", "KMP 600P"], "safeplc": ["safety PLC"]}
-        self.assertEqual(query_expansion.matched_synonyms("kmp600p KMP 600P 사양", terms), ["safety PLC"])
+        self.assertEqual(query_expansion.matched_synonyms("kmp600p KMP 600P 사양", terms), [])
+        self.assertEqual(query_expansion.matched_synonyms("kmp600p SafePLC 사양", terms), ["KMP 600P", "safety PLC"])
 
     def test_matched_synonyms_requires_key_occurrence(self) -> None:
         """사전 키가 질문에 없으면 아무 동의어도 반환하지 않는다."""

@@ -68,6 +68,7 @@ python -m scripts.run_server
 | Markdown 보관·업로드·분할·색인 | `manuals_directory`, `manual_max_upload_bytes`, `manual_chunk_max_characters`, `manual_table_max_characters`, `manual_index_batch_size` |
 | 폴더 문서 일괄 변환·등록 | `document_source_directory`, `document_markdown_directory`, `document_jsonl_directory`, `document_exports_manifest`, `document_excluded_directories`, `document_excluded_files` |
 | 장비 목록 조회·자동 검색 후보·토큰·재검색 한도 | `rag_*` |
+| 질의 용어 사전 경로 | `query_terms_path` |
 | 대화 보관 수·유효 시간·후속 질문 재작성 한도 | `conversation_max_turns`, `conversation_ttl_seconds`, `conversation_rewrite_max_tokens` |
 | 색인 점검 주기·동시 작업 잠금 제한 | `index_check_interval_seconds`, `index_lock_timeout_ms` |
 | AI 제공자별 API 주소 | `openai_api_base_url`, `anthropic_api_base_url`, `gemini_api_base_url`, `nvidia_api_base_url` |
@@ -389,6 +390,8 @@ JSONL은 한 줄에 `ManualChunk` 하나를 저장합니다. `content`의 줄바
 
 [app/services/keyword_search.py](app/services/keyword_search.py)는 영문과 숫자를 모두 포함한 식별자를 질문에서 추출해 Qdrant payload의 `content`와 `section_path`를 조회합니다. 식별자 내부의 `-`·`_`는 유지하고, 이미 식별한 장비명은 코드 후보에서 제외합니다. 식별자는 대소문자를 구분하지 않고 경계를 확인해 비교하므로 `P100`이 `P1000`이나 `P100-A`에 부분 일치하지 않습니다. 여러 식별자가 있으면 서로 다른 식별자와 많이 일치하는 청크를 먼저 담습니다. 코드·파라미터 식별자가 없는 질문은 이 조회를 생략하고 벡터 검색을 사용합니다.
 
+[app/services/query_expansion.py](app/services/query_expansion.py)는 질의 용어 사전(`query_terms_path`, 기본 `config/query_terms.json`)으로 사용자 표현을 매뉴얼 쪽 용어로 확장해 어휘 간극으로 인한 검색 누락을 줄입니다. 예를 들어 사전에 `"safeplc": ["safety PLC", "safety controller"]`가 있으면 SafePLC라고 쓴 질문에서도 safety PLC 본문을 정확 검색으로 찾고, 밀집 검색 질의에도 확장 용어를 덧붙입니다. 사전이 없거나 형식이 깨지면 경고 후 확장 없이 진행하며, 키는 대소문자를 구분하지 않고 질문에 등장할 때만 동의어를 덧붙입니다.
+
 정확 검색과 벡터 검색은 같은 장비 범위와 기존 청크 ID 제외 조건을 사용합니다. 정확 검색 결과부터 후보에 담고 벡터 결과를 합치며, 중복을 제거한 후보 모두에 같은 재정렬·입력 토큰 한도를 적용합니다. 이 처리는 식별자 일치 검색이며 범용 BM25 검색이나 희소 모델은 사용하지 않습니다. 추가 의존성이나 화면의 검색 설정은 필요하지 않습니다.
 
 정확 검색 결과 수는 후보 한도로 제한하지만, 일치하는 청크를 찾으려면 대상 payload를 페이지 단위로 조회하므로 최악의 경우 대상 청크 수에 비례하는 비용이 듭니다. 결과 수 제한이 payload 전체 조회를 방지하는 것은 아니므로 문서가 많아지면 실제 검색 시간을 확인해야 합니다.
@@ -515,6 +518,7 @@ app/
     manual_metadata.py
     equipment.py
     keyword_search.py
+    query_expansion.py
     conversations.py
     context.py
     versions.py
@@ -529,6 +533,7 @@ examples/
   question.json
 models/
 data/manuals/           # UUID별 원본 Markdown과 변환 JSONL, Git 제외
+config/query_terms.json   # 질의 용어 사전 (사용자 표현 → 매뉴얼 용어)
 migrations/
   001_manuals.sql
   002_file_only_manuals.sql
@@ -542,6 +547,9 @@ scripts/
   initialize_manuals.py
   check_databases.py
   download_models.py
+  import_documents.py   # 폴더 문서 일괄 변환·등록
+  export_office_documents.py
+  migrate_runtime.py    # Docker Desktop 볼륨 → 전용 런타임 이전
 tests/
   test_anthropic_provider.py
   test_gemini_provider.py
@@ -549,6 +557,7 @@ tests/
   test_config.py
   test_runtime.py
   test_install_runtime.py
+  test_migrate_runtime.py
   test_conversations.py
   test_conversation_http.py
   test_context.py
@@ -556,14 +565,20 @@ tests/
   test_indexing.py
   test_equipment.py
   test_keyword_search.py
+  test_query_expansion.py
   test_llm.py
   test_llm_http.py
   test_manual_metadata.py
   test_manuals.py
+  test_manuals_http.py
   test_markdown.py
+  test_document_conversion.py
+  test_import_documents.py
+  test_bulk_manuals.py
   test_openai_provider.py
   test_rag.py
   test_search_models.py
+  test_model_warmup.py
 .env                    # 비밀값, Git 제외
 requirements.txt
 requirements-dev.txt
